@@ -15,6 +15,7 @@ import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGT
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { NextStepSummary } from "./next-step-summary";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
 
@@ -463,9 +464,9 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       <div className="mt-6 space-y-4">
         {applications.length ? (
           applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+            <article className="prototype-panel application-list-card" key={a.id}>
+              <div className="application-list-card-layout">
+                <div className="application-list-card-main">
                   <Link
                     className="text-xl font-semibold text-[var(--gui-link)]"
                     to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
@@ -478,10 +479,13 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                       : state.companies.find((x) => x.id === a.companyId)?.name}
                   </p>
                   <p>{stageLabels[a.stage]}</p>
+                  {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
                 </div>
-                <MatchScore score={a.score} />
+                <div className="application-list-card-aside">
+                  <MatchScore score={a.score} />
+                  <NextStepSummary application={a} />
+                </div>
               </div>
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
             </article>
           ))
         ) : (

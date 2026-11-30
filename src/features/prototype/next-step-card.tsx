@@ -14,6 +14,7 @@ import {
   nextStepKinds,
   nextStepLabels,
 } from "./next-steps";
+import { nextStepStatus } from "./next-step-status";
 import { usePrototype } from "./store";
 
 const messageDateFormat = new Intl.DateTimeFormat("pl-PL", {
@@ -43,7 +44,8 @@ export function NextStepCard({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusAfter = useRef<"kind" | "date" | "trigger" | "heading" | null>(null);
   const step = application.nextStep;
-  const terminal = ["withdrawn", "rejected", "hired"].includes(application.stage);
+  const status = nextStepStatus(application);
+  const { terminal } = status;
   const lastUpdate = application.nextStepUpdates.at(-1);
   const previous =
     lastUpdate?.reason === "updated" &&
@@ -91,17 +93,8 @@ export function NextStepCard({
           Kolejne kroki
         </h2>
         {editable && (
-          <span
-            className="next-step-badge"
-            data-incomplete={!terminal && (!step || !step.scheduledFor)}
-          >
-            {terminal
-              ? "Proces zakończony"
-              : !step || !step.scheduledFor
-                ? "Do uzupełnienia"
-                : previous?.scheduledFor
-                  ? "Termin zmieniony"
-                  : "Zaplanowano"}
+          <span className="next-step-badge" data-incomplete={status.incomplete}>
+            {status.label}
           </span>
         )}
       </div>
