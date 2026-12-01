@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { usePostHog } from "@posthog/react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { ApplicationRecord } from "./application-record";
 import type { Application } from "./model";
 import { usePrototype } from "./store";
@@ -90,10 +92,115 @@ export function CandidateApplication({ application }: { application: Application
             </div>
           )
         }
-      />
+      >
+        <CandidateAvailability
+          key={application.id}
+          applicationId={application.id}
+          candidateId={application.candidateId}
+          availability={application.availability}
+        />
+      </ApplicationRecord>
       <p role="status" className="sr-only">
         {announcement}
       </p>
     </>
+  );
+}
+
+function CandidateAvailability({
+  applicationId,
+  candidateId,
+  availability,
+}: {
+  applicationId: string;
+  candidateId: string;
+  availability: string;
+}) {
+  const { run } = usePrototype();
+  const posthog = usePostHog();
+  const [value, setValue] = useState(availability);
+  const [editing, setEditing] = useState(!availability);
+  const [shareAcrossApplications, setShareAcrossApplications] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => setValue(availability), [availability]);
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (
+      run({
+        type: "availability",
+        applicationId,
+        value,
+        shareAcrossApplications,
+      })
+    ) {
+      posthog.capture("candidate_availability_saved", {
+        shared_across_applications: shareAcrossApplications,
+      });
+      setMessage("Gotowość do rozpoczęcia pracy została zapisana.");
+      setEditing(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="candidate-availability-heading">
+      <h3 id="candidate-availability-heading">Gotowość do rozpoczęcia pracy</h3>
+      {editing ? (
+        <form className="candidate-availability-form" onSubmit={save}>
+          <label htmlFor={`candidate-availability-${candidateId}`}>
+            Od kiedy możesz rozpocząć nową pracę?
+          </label>
+          <p className="record-caption" id="candidate-availability-hint">
+            Możesz podać datę lub opisać swoją sytuację, np. „od zaraz” albo „po miesiącu
+            wypowiedzenia”.
+          </p>
+          <Input
+            id={`candidate-availability-${candidateId}`}
+            aria-describedby="candidate-availability-hint"
+            maxLength={300}
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setMessage("");
+            }}
+            placeholder="np. Od zaraz, od stycznia 2027, po miesiącu wypowiedzenia"
+          />
+          <label className="candidate-availability-share">
+            <Checkbox
+              checked={shareAcrossApplications}
+              onCheckedChange={(checked) => setShareAcrossApplications(checked === true)}
+            />
+            <span>Zapisz dla wszystkich moich aplikacji</span>
+          </label>
+          <div className="record-actions">
+            <Button type="submit">Zapisz gotowość</Button>
+          </div>
+        </form>
+      ) : (
+        <div className="candidate-availability-display">
+          <p>{availability || "Nie podano"}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setShareAcrossApplications(false);
+              setMessage("");
+              setEditing(true);
+            }}
+          >
+            Edytuj
+          </Button>
+        </div>
+      )}
+      <div className="candidate-availability-feedback" aria-live="polite">
+        {message && (
+          <p className="record-caption" role="status">
+            {message}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

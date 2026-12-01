@@ -66,6 +66,56 @@
   margin-top: 16px;
   min-height: 116px;
 }
+.candidate-availability-form {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+}
+.candidate-availability-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.candidate-availability-form .candidate-availability-share {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.candidate-availability-share [data-slot="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  margin-top: 1px;
+}
+.candidate-availability-share [data-slot="checkbox"] > span {
+  width: 12px;
+  height: 12px;
+}
+.candidate-availability-share [data-slot="checkbox"] svg {
+  width: 12px;
+  height: 12px;
+}
+.candidate-availability-display {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 640px;
+}
+.candidate-availability-display p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.candidate-availability-form .record-actions {
+  margin-top: 2px;
+}
+.candidate-availability-form [role="status"],
+.candidate-availability-form [role="alert"] {
+  margin: 0;
+}
+.candidate-availability-feedback {
+  margin-top: 16px;
+}
 .record-footer {
   padding-top: 20px;
   border-top: 1px solid var(--gui-line);
@@ -173,6 +223,25 @@
 .recruiting-record {
   min-width: 0;
 }
+.candidate-availability-summary {
+  margin-top: 20px;
+  padding: 18px 22px;
+  border: 1px solid var(--gui-edge);
+  border-radius: var(--gui-radius-m);
+  background: var(--gui-surface);
+  overflow-wrap: anywhere;
+}
+.candidate-availability-summary h2 {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.candidate-availability-summary p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
 .record-breadcrumb {
   display: flex;
   align-items: center;
@@ -275,6 +344,13 @@
   }
 }
 @media (max-width: 600px) {
+  .candidate-availability-summary {
+    margin-top: 16px;
+    padding: 16px;
+  }
+  .candidate-availability-summary h2 {
+    font-size: 18px;
+  }
   .record-breadcrumb {
     margin-bottom: 20px;
     font-size: 12px;

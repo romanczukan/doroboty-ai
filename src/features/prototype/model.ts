@@ -121,6 +121,7 @@ const applicationSchema = z.object({
   candidateName: shortText,
   cv: text.min(20),
   answer: text.min(MIN_APPLICATION_ANSWER_LENGTH),
+  availability: z.string().trim().max(300).default(""),
   sourceNotes: text,
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
@@ -232,6 +233,12 @@ export type Application = State["applications"][number];
 export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
+  | {
+      type: "availability";
+      applicationId: string;
+      value: string;
+      shareAcrossApplications: boolean;
+    }
   | { type: "toggle_saved"; jobId: string }
   | { type: "draft"; jobId: string; notes: string; generated: string; answer: string }
   | {
@@ -270,6 +277,7 @@ export function initialState(): State {
     cv: bob.cv,
     answer:
       "Pracowałem nad automatyzacją obsługi zgłoszeń. Poprowadziłem badania z użytkownikami i wdrożenie, które skróciło czas odpowiedzi o 25%. Chętnie opowiem o decyzjach i ograniczeniach tego projektu.",
+    availability: "",
     sourceNotes: "",
     generatedAnswer: "",
     score: bob.exampleScore,
@@ -315,7 +323,21 @@ export function transition(
     s.activePersonId = action.id;
   } else if (action.type === "profile")
     Object.assign(candidate(), profileSchema.parse(action.value));
-  else if (action.type === "toggle_saved") {
+  else if (action.type === "availability") {
+    const p = candidate();
+    const application = s.applications.find(
+      (item) => item.id === action.applicationId && item.candidateId === p.id,
+    );
+    if (!application) return fail("Nie znaleziono aplikacji.");
+    const availability = z.string().trim().max(300).parse(action.value);
+    for (const item of s.applications) {
+      if (
+        item.id === application.id ||
+        (action.shareAcrossApplications && item.candidateId === p.id)
+      )
+        item.availability = availability;
+    }
+  } else if (action.type === "toggle_saved") {
     const p = candidate();
     if (!s.jobs.some((x) => x.id === action.jobId)) fail("Nie znaleziono oferty.");
     const index = s.saved.findIndex((x) => x.candidateId === p.id && x.jobId === action.jobId);
