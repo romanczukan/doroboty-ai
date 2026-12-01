@@ -25,7 +25,15 @@ export function ApplicationRecord({
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "cv"
+    | "score"
+    | "summary"
+    | "availability"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -67,6 +75,18 @@ export function ApplicationRecord({
         </div>
       </header>
       {nextSteps}
+      {!candidate && (
+        <section
+          className="candidate-availability-summary"
+          aria-labelledby="recruiting-candidate-availability-heading"
+        >
+          <h2 id="recruiting-candidate-availability-heading">Gotowość do rozpoczęcia pracy</h2>
+          <p>
+            {application.availability ||
+              "Kandydat nie podał informacji o gotowości do rozpoczęcia pracy."}
+          </p>
+        </section>
+      )}
       <div className="recruiting-layout">
         <RecordSheet
           label={candidate ? "Twoja wysłana aplikacja" : "Materiały kandydata"}
