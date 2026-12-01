@@ -12,6 +12,7 @@ import {
   meetingInputToInstant,
   nextStepInputSchema,
   nextStepKinds,
+  nextStepLabel,
   nextStepLabels,
 } from "./next-steps";
 import { nextStepStatus } from "./next-step-status";
@@ -22,6 +23,8 @@ const messageDateFormat = new Intl.DateTimeFormat("pl-PL", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+
+const customNameError = "Podaj nazwę własnego kroku.";
 
 export function NextStepCard({
   application,
@@ -35,14 +38,17 @@ export function NextStepCard({
   const id = useId();
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState("");
+  const [customLabel, setCustomLabel] = useState("");
   const [date, setDate] = useState("");
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const customLabelRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusAfter = useRef<"kind" | "date" | "trigger" | "heading" | null>(null);
+  const focusCustomLabel = useRef(false);
   const step = application.nextStep;
   const status = nextStepStatus(application);
   const { terminal } = status;
@@ -70,8 +76,16 @@ export function NextStepCard({
     focusAfter.current = null;
   }, [editing, id]);
 
+  useLayoutEffect(() => {
+    if (focusCustomLabel.current && kind === "custom") {
+      customLabelRef.current?.focus();
+      focusCustomLabel.current = false;
+    }
+  }, [kind]);
+
   function edit() {
     setKind(step?.kind ?? "");
+    setCustomLabel(step?.kind === "custom" ? step.label : "");
     setDate(
       step?.scheduledFor
         ? step.kind === "feedback"
@@ -102,7 +116,7 @@ export function NextStepCard({
         {terminal
           ? "Brak kolejnych działań"
           : step
-            ? nextStepLabels[step.kind]
+            ? nextStepLabel(step)
             : editable
               ? "Nie ustalono kolejnego kroku"
               : "Czekamy na ustalenie kolejnego kroku"}
@@ -181,19 +195,27 @@ export function NextStepCard({
                 setError("Wybierz kolejny krok.");
                 return;
               }
+              if (kind === "custom" && !customLabel.trim()) {
+                setError(customNameError);
+                customLabelRef.current?.focus();
+                return;
+              }
+              const scheduledFor = date
+                ? kind === "feedback"
+                  ? date
+                  : meetingInputToInstant(date)
+                : null;
               const input = nextStepInputSchema.safeParse({
-                step: {
-                  kind,
-                  scheduledFor: date
-                    ? kind === "feedback"
-                      ? date
-                      : meetingInputToInstant(date)
-                    : null,
-                },
+                step:
+                  kind === "custom"
+                    ? { kind, label: customLabel, scheduledFor }
+                    : { kind, scheduledFor },
                 comment,
               });
               if (!input.success) {
-                setError("Sprawdź krok, termin i długość komentarza (maksymalnie 2000 znaków).");
+                setError(
+                  "Sprawdź krok, jego nazwę, termin i długość komentarza (maksymalnie 2000 znaków).",
+                );
                 return;
               }
               if (run({ type: "next_step", applicationId: application.id, ...input.data })) {
@@ -219,17 +241,52 @@ export function NextStepCard({
               <FormSelect
                 id={`${id}-kind`}
                 value={kind}
-                options={nextStepKinds.map((value) => ({ value, label: nextStepLabels[value] }))}
+                options={[
+                  ...nextStepKinds.map((value) => ({ value, label: nextStepLabels[value] })),
+                  { value: "custom", label: "Własny krok…" },
+                ]}
                 placeholder="Wybierz kolejny krok"
                 onValueChange={(value) => {
                   if ((value === "feedback") !== (kind === "feedback")) setDate("");
+                  if (error === customNameError) setError("");
+                  focusCustomLabel.current = value === "custom";
                   setKind(value);
                 }}
               />
+              {kind === "custom" && (
+                <div className="next-step-custom">
+                  <label htmlFor={`${id}-custom-label`}>Nazwa własnego kroku</label>
+                  <Input
+                    ref={customLabelRef}
+                    id={`${id}-custom-label`}
+                    value={customLabel}
+                    maxLength={100}
+                    aria-invalid={error === customNameError}
+                    aria-describedby={`${id}-custom-hint${error === customNameError ? ` ${id}-custom-error` : ""}`}
+                    onChange={(event) => {
+                      setCustomLabel(event.target.value);
+                      if (error === customNameError && event.target.value.trim()) setError("");
+                    }}
+                    placeholder="Np. Zadanie rekrutacyjne"
+                  />
+                  <p id={`${id}-custom-hint`} className="record-caption">
+                    Kandydat zobaczy tę nazwę. Maksymalnie 100 znaków.
+                  </p>
+                  {error === customNameError && (
+                    <p className="next-step-error" id={`${id}-custom-error`} role="alert">
+                      {error}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <div>
               <label htmlFor={`${id}-date`}>
-                {kind === "feedback" ? "Termin przekazania feedbacku" : "Data i godzina spotkania"}{" "}
+                {kind === "feedback"
+                  ? "Termin przekazania feedbacku"
+                  : kind === "custom"
+                    ? "Data i godzina"
+                    : "Data i godzina spotkania"}{" "}
                 <span className="record-caption">(opcjonalnie)</span>
               </label>
               <Input
@@ -237,7 +294,7 @@ export function NextStepCard({
                 id={`${id}-date`}
                 type={kind === "feedback" ? "date" : "datetime-local"}
                 value={date}
-                aria-describedby={`${id}-date-hint${error ? ` ${id}-error` : ""}`}
+                aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
                 onChange={(event) => setDate(event.target.value)}
               />
               <p id={`${id}-date-hint`} className="record-caption">
@@ -263,7 +320,7 @@ export function NextStepCard({
             onChange={(event) => setComment(event.target.value)}
             placeholder="Co chcesz przekazać kandydatowi?"
           />
-          {error && (
+          {error && error !== customNameError && (
             <p className="next-step-error" id={`${id}-error`} role="alert">
               {error}
             </p>

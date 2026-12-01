@@ -1,5 +1,5 @@
 import { stageLabels, type Application } from "./model";
-import { formatNextStepDate, nextStepLabels } from "./next-steps";
+import { formatNextStepDate, nextStepLabel } from "./next-steps";
 
 export type ApplicationHistoryItem = {
   id: string;
@@ -33,7 +33,7 @@ export function applicationHistory(application: Application, audience: "employer
           ? "Zmieniono kolejny krok"
           : "Ustalono kolejny krok",
       at: update.at,
-      details: `${nextStepLabels[update.after.kind]} · ${formatNextStepDate(update.after)}${changedDate && update.before?.scheduledFor ? ` (poprzednio: ${formatNextStepDate(update.before)})` : ""}`,
+      details: `${nextStepLabel(update.after)} · ${formatNextStepDate(update.after)}${changedDate && update.before?.scheduledFor ? ` (poprzednio: ${formatNextStepDate(update.before)})` : ""}`,
       publicComment: update.comment,
     });
   });
