@@ -12,6 +12,7 @@ Availability belongs to an application. The editor is available from the candida
 
 - After saving, the input becomes plain text and the action becomes “Edytuj”.
 - A candidate can enter, save and later update a free-text start-availability statement on their own application detail.
+- A withdrawn application shows the statement as read-only text without an edit action.
 - Without the checkbox, the value persists only on the current application; with it, the value is copied to all applications for that candidate.
 - Recruiters see the current value for the application in candidate details; they cannot edit it.
 - Submitted answer/CV snapshots remain unchanged.

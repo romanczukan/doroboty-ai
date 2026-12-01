@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { CheckCircle2, FileText, Search } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
 import { BackLink } from "@/components/back-link";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -443,6 +444,10 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  if (employer) {
+    // Withdrawn applications remain visible but rank below active candidates.
+    applications.sort((a, b) => Number(a.stage === "withdrawn") - Number(b.stage === "withdrawn"));
+  }
   return (
     <>
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
@@ -478,7 +483,15 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                       ? a.jobTitle
                       : state.companies.find((x) => x.id === a.companyId)?.name}
                   </p>
-                  <p>{stageLabels[a.stage]}</p>
+                  <p>
+                    {a.stage === "withdrawn" ? (
+                      <Badge variant="secondary" className="application-status-withdrawn">
+                        {stageLabels[a.stage]}
+                      </Badge>
+                    ) : (
+                      stageLabels[a.stage]
+                    )}
+                  </p>
                   {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
                 </div>
                 <div className="application-list-card-aside">

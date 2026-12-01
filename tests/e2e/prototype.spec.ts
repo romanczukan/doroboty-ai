@@ -177,6 +177,9 @@ test("another company cannot see or change a candidate application", async ({ pa
 test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await application(page);
   await page.getByRole("link", { name: "AI Product Manager", exact: true }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Od kiedy możesz rozpocząć nową pracę?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Wycofaj aplikację", exact: true }).click();
   await page.getByRole("button", { name: "Anuluj", exact: true }).click();
   await expect(page.getByRole("button", { name: "Wycofaj aplikację", exact: true })).toBeVisible();
@@ -184,6 +187,11 @@ test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await page.getByRole("button", { name: "Potwierdź wycofanie", exact: true }).click();
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Wycofana");
+  await expect(
+    page.getByRole("textbox", { name: "Od kiedy możesz rozpocząć nową pracę?" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edytuj", exact: true })).toHaveCount(0);
+  await expect(page.getByText("Nie podano", { exact: true })).toBeVisible();
 });
 test("profile changes do not rewrite a submitted application snapshot", async ({ page }) => {
   await application(page);
@@ -932,7 +940,11 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await expect(page.locator("main")).not.toContainText(record.events[1].note);
   await expect(page.locator("main")).not.toContainText(record.sourceNotes);
   await expect(page.locator("main")).not.toContainText(record.generatedAnswer);
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  const availabilityField = page.getByRole("textbox", {
+    name: "Od kiedy możesz rozpocząć nową pracę?",
+  });
+  await expect(page.getByRole("textbox")).toHaveCount(1);
+  await expect(availabilityField).toBeVisible();
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Odpowiedź", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
@@ -968,6 +980,61 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await expect(
     page.getByRole("heading", { name: "Nie znaleziono strony", exact: true }),
   ).toBeVisible();
+});
+
+test("employer candidate list ranks withdrawn applications last and highlights the status", async ({
+  page,
+}) => {
+  const state = initialState();
+  state.activePersonId = "employer-brightlabs";
+  const base = state.applications[0];
+  const withdrawn = (id: string, candidateId: string, jobId: string, candidateName: string) => ({
+    ...base,
+    id,
+    candidateId,
+    jobId,
+    candidateName,
+    stage: "withdrawn" as const,
+    nextStep: null,
+    nextStepUpdates: [],
+    events: [
+      { stage: "submitted" as const, at: base.events[0].at, note: "" },
+      { stage: "withdrawn" as const, at: "2026-11-03T09:00:00.000Z", note: "" },
+    ],
+  });
+  state.applications = [
+    withdrawn(
+      "application-withdrawn-a",
+      "candidate-anna",
+      "20000000-0000-4000-8000-000000000001",
+      "Anna Kowalska",
+    ),
+    { ...base, id: "application-active" },
+    withdrawn(
+      "application-withdrawn-b",
+      "candidate-anna",
+      "20000000-0000-4000-8000-000000000004",
+      "Anna Kowalska",
+    ),
+  ];
+  await page.goto("/");
+  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
+    key: STORAGE_KEY,
+    raw: JSON.stringify(state),
+  });
+  await page.goto("/#/app/kandydaci");
+  await page.reload();
+  const cards = page.locator(".application-list-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("Marek Nowak");
+  await expect(cards.nth(0)).not.toContainText("Wycofana");
+  await expect(cards.nth(1)).toContainText("Anna Kowalska");
+  await expect(cards.nth(2)).toContainText("Anna Kowalska");
+  await expect(cards.nth(1).getByText("Wycofana", { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText("Wycofana", { exact: true })).toBeVisible();
+  await cards.nth(1).getByRole("link", { name: "Anna Kowalska", exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("Wycofana");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "withdrawn");
 });
 
 test("candidate snapshot supports custom CV and long content at desktop and mobile widths", async ({

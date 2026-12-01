@@ -98,6 +98,7 @@ export function CandidateApplication({ application }: { application: Application
           applicationId={application.id}
           candidateId={application.candidateId}
           availability={application.availability}
+          readOnly={application.stage === "withdrawn"}
         />
       </ApplicationRecord>
       <p role="status" className="sr-only">
@@ -111,19 +112,24 @@ function CandidateAvailability({
   applicationId,
   candidateId,
   availability,
+  readOnly,
 }: {
   applicationId: string;
   candidateId: string;
   availability: string;
+  readOnly: boolean;
 }) {
   const { run } = usePrototype();
   const posthog = usePostHog();
   const [value, setValue] = useState(availability);
-  const [editing, setEditing] = useState(!availability);
+  const [editing, setEditing] = useState(!availability && !readOnly);
   const [shareAcrossApplications, setShareAcrossApplications] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => setValue(availability), [availability]);
+  useEffect(() => {
+    if (readOnly) setEditing(false);
+  }, [readOnly]);
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,7 +152,7 @@ function CandidateAvailability({
   return (
     <section aria-labelledby="candidate-availability-heading">
       <h3 id="candidate-availability-heading">Gotowość do rozpoczęcia pracy</h3>
-      {editing ? (
+      {editing && !readOnly ? (
         <form className="candidate-availability-form" onSubmit={save}>
           <label htmlFor={`candidate-availability-${candidateId}`}>
             Od kiedy możesz rozpocząć nową pracę?
@@ -180,18 +186,20 @@ function CandidateAvailability({
       ) : (
         <div className="candidate-availability-display">
           <p>{availability || "Nie podano"}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setShareAcrossApplications(false);
-              setMessage("");
-              setEditing(true);
-            }}
-          >
-            Edytuj
-          </Button>
+          {!readOnly && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setShareAcrossApplications(false);
+                setMessage("");
+                setEditing(true);
+              }}
+            >
+              Edytuj
+            </Button>
+          )}
         </div>
       )}
       <div className="candidate-availability-feedback" aria-live="polite">
