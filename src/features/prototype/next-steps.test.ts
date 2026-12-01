@@ -6,6 +6,7 @@ import {
   formatNextStepDate,
   meetingInputFromInstant,
   meetingInputToInstant,
+  nextStepLabel,
   nextStepSchema,
   type NextStep,
 } from "./next-steps";
@@ -77,6 +78,55 @@ describe("next step planning and public history", () => {
     expect(withoutComment.applications[0].nextStepUpdates[1].comment).toBe(
       "Przepraszam za zmianę.",
     );
+  });
+  it("supports a custom step name, keeps it public and round-trips storage", () => {
+    const custom: NextStep = {
+      kind: "custom",
+      label: "Zadanie rekrutacyjne",
+      scheduledFor: "2026-11-24T13:00:00.000Z",
+    };
+    const state = plan(employer(), custom, "Szczegóły wysłane mailem.");
+    expect(state.applications[0].nextStep).toEqual(custom);
+    expect(parseState(serializeState(state)).applications[0].nextStep).toEqual(custom);
+    expect(nextStepLabel(custom)).toBe("Zadanie rekrutacyjne");
+    const candidate = applicationHistory(state.applications[0], "candidate");
+    expect(candidate.at(-1)?.details).toContain("Zadanie rekrutacyjne");
+    expect(candidate.at(-1)?.details).toContain("24 listopada 2026");
+    expect(candidate.at(-1)?.publicComment).toBe("Szczegóły wysłane mailem.");
+    expect(stateSchema.safeParse(state).success).toBe(true);
+  });
+  it("trims custom names and rejects empty or overlong ones", () => {
+    const state = plan(employer(), { kind: "custom", label: "  Zadanie  ", scheduledFor: null });
+    expect(state.applications[0].nextStep).toEqual({
+      kind: "custom",
+      label: "Zadanie",
+      scheduledFor: null,
+    });
+    expect(
+      nextStepSchema.safeParse({ kind: "custom", label: "   ", scheduledFor: null }).success,
+    ).toBe(false);
+    expect(
+      nextStepSchema.safeParse({ kind: "custom", label: "x".repeat(101), scheduledFor: null })
+        .success,
+    ).toBe(false);
+  });
+  it("records a custom name change and refuses an unrecorded label drift", () => {
+    let state = plan(employer(), { kind: "custom", label: "Zadanie", scheduledFor: null });
+    state = plan(state, { kind: "custom", label: "Zadanie domowe", scheduledFor: null });
+    expect(state.applications[0].nextStepUpdates.at(-1)).toMatchObject({
+      before: { kind: "custom", label: "Zadanie" },
+      after: { kind: "custom", label: "Zadanie domowe" },
+    });
+    const history = applicationHistory(state.applications[0], "employer");
+    expect(history.at(-1)?.title).toBe("Zmieniono kolejny krok");
+    expect(history.at(-1)?.details).toContain("Zadanie domowe");
+    const drift = structuredClone(state);
+    drift.applications[0].nextStep = {
+      kind: "custom",
+      label: "Inna nazwa",
+      scheduledFor: null,
+    };
+    expect(stateSchema.safeParse(drift).success).toBe(false);
   });
   it("projects public stage comments while excluding every private recruiting note", () => {
     const state = stage(

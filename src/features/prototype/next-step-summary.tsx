@@ -1,5 +1,5 @@
 import type { Application } from "./model";
-import { formatNextStepDate, nextStepLabels } from "./next-steps";
+import { formatNextStepDate, nextStepLabel } from "./next-steps";
 import { nextStepStatus } from "./next-step-status";
 
 export function NextStepSummary({ application }: { application: Application }) {
@@ -16,7 +16,7 @@ export function NextStepSummary({ application }: { application: Application }) {
         <p>Brak kolejnych działań.</p>
       ) : step ? (
         <>
-          <p className="application-next-step-kind">{nextStepLabels[step.kind]}</p>
+          <p className="application-next-step-kind">{nextStepLabel(step)}</p>
           <p className="application-next-step-date">
             {step.scheduledFor ? (
               <time dateTime={step.scheduledFor}>{formatNextStepDate(step)}</time>

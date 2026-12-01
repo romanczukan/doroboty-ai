@@ -7,10 +7,16 @@ export const nextStepLabels = {
   feedback: "Przekazanie feedbacku",
   technical: "Ewaluacja techniczna",
 };
+const customNextStepLabelSchema = z.string().trim().min(1).max(100);
 export const nextStepSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("interview"), scheduledFor: z.iso.datetime().nullable() }),
   z.object({ kind: z.literal("technical"), scheduledFor: z.iso.datetime().nullable() }),
   z.object({ kind: z.literal("feedback"), scheduledFor: z.iso.date().nullable() }),
+  z.object({
+    kind: z.literal("custom"),
+    label: customNextStepLabelSchema,
+    scheduledFor: z.iso.datetime().nullable(),
+  }),
 ]);
 export type NextStep = z.infer<typeof nextStepSchema>;
 export const nextStepInputSchema = z.object({
@@ -80,6 +86,12 @@ export function formatNextStepDate(step: NextStep) {
   return feedback ? `Do ${formatted}` : formatted;
 }
 
+export function nextStepLabel(step: NextStep) {
+  return step.kind === "custom" ? step.label : nextStepLabels[step.kind];
+}
+
 export function sameNextStep(a: NextStep | null, b: NextStep | null) {
-  return a?.kind === b?.kind && a?.scheduledFor === b?.scheduledFor;
+  if (a === null || b === null) return a === b;
+  if (a.kind !== b.kind || a.scheduledFor !== b.scheduledFor) return false;
+  return a.kind !== "custom" || b.kind !== "custom" || a.label === b.label;
 }

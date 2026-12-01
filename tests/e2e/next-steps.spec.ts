@@ -85,6 +85,69 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   });
 });
 
+test("recruiter adds a custom next step and editing keeps its public name", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  await page
+    .getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")
+    .fill("Prywatna uwaga pracodawcy.");
+  await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
+  await selectStep(page, card(page), "Własny krok…");
+  const customName = card(page).getByLabel("Nazwa własnego kroku", { exact: true });
+  await expect(customName).toBeFocused();
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page).getByRole("alert")).toHaveText("Podaj nazwę własnego kroku.");
+  await expect(customName).toBeFocused();
+  await customName.fill("  Zadanie rekrutacyjne  ");
+  await card(page).getByLabel("Data i godzina", { exact: false }).fill("2026-11-26T15:00");
+  await card(page)
+    .getByLabel("Komentarz dla kandydata", { exact: false })
+    .fill("Szczegóły zadania wysłałem mailem.");
+  await page.screenshot({
+    path: "artifacts/next-steps/custom-step-form-employer.png",
+    fullPage: true,
+  });
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page)).toContainText("Zadanie rekrutacyjne");
+  await expect(card(page)).toContainText("26 listopada 2026");
+  await page.screenshot({
+    path: "artifacts/next-steps/custom-step-employer.png",
+    fullPage: true,
+  });
+  await page.reload();
+  await expect(card(page)).toContainText("Zadanie rekrutacyjne");
+  await card(page).getByRole("button", { name: "Zmień ustalenia" }).click();
+  await expect(card(page).getByLabel("Nazwa własnego kroku", { exact: true })).toHaveValue(
+    "Zadanie rekrutacyjne",
+  );
+  await expect(card(page).getByLabel("Data i godzina", { exact: false })).toHaveValue(
+    "2026-11-26T15:00",
+  );
+  await card(page).getByRole("button", { name: "Anuluj", exact: true }).click();
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).applications[0].nextStep,
+      STORAGE_KEY,
+    ),
+  ).toMatchObject({ kind: "custom", label: "Zadanie rekrutacyjne" });
+  await choose(page, "Marek Nowak", candidateUrl);
+  await expect(card(page)).toContainText("Zadanie rekrutacyjne");
+  await expect(card(page)).toContainText("26 listopada 2026");
+  await expect(card(page)).toContainText("Szczegóły zadania wysłałem mailem.");
+  await expect(page.getByText("Prywatna uwaga pracodawcy.", { exact: true })).toHaveCount(0);
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  await page.screenshot({
+    path: "artifacts/next-steps/custom-step-candidate-mobile.png",
+    fullPage: true,
+  });
+  const accessibility = await new AxeBuilder({ page }).include(".recruiting-record").analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
 test("completed conversation closes its plan; feedback, technical evaluation and closing remain coherent", async ({
   page,
 }) => {
