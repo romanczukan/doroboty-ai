@@ -17,6 +17,7 @@ import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { NextStepSummary } from "./next-step-summary";
+import { NextStepOverview } from "./next-step-overview-panel";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
 
@@ -437,12 +438,13 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
   const [params] = useSearchParams();
-  const applications = state.applications.filter(
-    (x) =>
-      (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
-      `${x.candidateName} ${x.jobTitle}`
-        .toLocaleLowerCase("pl")
-        .includes(query.toLocaleLowerCase("pl")),
+  const scoped = state.applications.filter((x) =>
+    employer ? x.companyId === person.companyId : x.candidateId === person.id,
+  );
+  const applications = scoped.filter((x) =>
+    `${x.candidateName} ${x.jobTitle}`
+      .toLocaleLowerCase("pl")
+      .includes(query.toLocaleLowerCase("pl")),
   );
   if (employer) {
     // Withdrawn applications remain visible but rank below active candidates.
@@ -456,6 +458,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
+      {employer && <NextStepOverview applications={scoped} />}
       <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
         <span className="search-field application-search">
           <Search aria-hidden="true" focusable="false" className="pointer-events-none size-4" />
