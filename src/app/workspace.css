@@ -1052,6 +1052,142 @@ code {
   margin-top: 4px;
   color: var(--gui-text-muted);
 }
+/* A compact company-wide next-step overview above the candidate search. */
+.next-step-overview {
+  margin-bottom: 24px;
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-m);
+  background: var(--gui-surface);
+}
+.next-step-overview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.next-step-overview-list {
+  min-width: 0;
+  padding: 16px 20px 18px;
+}
+.next-step-overview-list + .next-step-overview-list {
+  border-left: 1px solid var(--gui-line);
+}
+.next-step-overview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--gui-text-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.next-step-overview-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--gui-radius-xs);
+  background: var(--gui-surface-muted);
+  color: var(--gui-text);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-align: center;
+}
+.next-step-overview-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.next-step-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 16px;
+  grid-template-areas: "person detail chevron";
+  align-items: center;
+  gap: 14px;
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--gui-line);
+  border-radius: 6px;
+  color: var(--gui-text);
+  text-decoration: none;
+}
+.next-step-overview-row:hover {
+  background: var(--gui-surface-muted);
+}
+.next-step-overview-row:hover .next-step-overview-chevron {
+  transform: translateX(2px);
+}
+.next-step-overview-row:focus-visible {
+  outline-offset: 2px;
+}
+.next-step-overview-person {
+  grid-area: person;
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.next-step-overview-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.next-step-overview-job {
+  color: var(--gui-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.next-step-overview-detail {
+  grid-area: detail;
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.next-step-overview-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.next-step-overview-meta {
+  color: var(--gui-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.next-step-overview-overdue {
+  padding: 1px 6px;
+  border-radius: var(--gui-radius-xs);
+  background: var(--gui-error-transparent);
+  color: color-mix(in srgb, var(--gui-error) 45%, var(--gui-text));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.next-step-overview-chevron {
+  grid-area: chevron;
+  width: 16px;
+  height: 16px;
+  color: var(--gui-text-muted);
+  transition: transform 160ms ease;
+}
+.next-step-overview-more {
+  margin-top: 8px;
+}
+.next-step-overview-empty {
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--gui-line);
+  color: var(--gui-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .prototype-form {
   display: grid;
   gap: var(--gui-space-m);
@@ -1092,7 +1228,27 @@ code {
   position: absolute;
   transform: translate(-50%, -50%);
 }
+@media (max-width: 900px) {
+  .next-step-overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .next-step-overview-list + .next-step-overview-list {
+    border-left: 0;
+    border-top: 1px solid var(--gui-line);
+  }
+}
 @media (max-width: 767px) {
+  .next-step-overview-list {
+    padding: 14px 16px 16px;
+  }
+  .next-step-overview-row {
+    grid-template-columns: minmax(0, 1fr) 16px;
+    grid-template-areas:
+      "person chevron"
+      "detail chevron";
+    align-items: start;
+    row-gap: 4px;
+  }
   .application-list-card-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
