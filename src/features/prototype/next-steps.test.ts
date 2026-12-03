@@ -62,6 +62,15 @@ describe("next step planning and public history", () => {
     expect(record.cv).toBe(before.applications[0].cv);
     expect(before.applications[0].nextStep).toBeNull();
   });
+  it("does not record an edit when the step and public comment are unchanged", () => {
+    const planned = plan(employer(), meeting, "Pierwszy termin.");
+    const unchanged = plan(planned, meeting);
+    expect(unchanged.applications[0].nextStepUpdates).toHaveLength(1);
+    expect(unchanged.applications[0].nextStep).toEqual(meeting);
+    const commented = plan(planned, meeting, "  Nowa wiadomość.  ");
+    expect(commented.applications[0].nextStepUpdates).toHaveLength(2);
+    expect(commented.applications[0].nextStepUpdates.at(-1)?.comment).toBe("Nowa wiadomość.");
+  });
   it("keeps previous dates and optional public comments through rescheduling, export and reload", () => {
     let state = plan(employer(), meeting, "Pierwszy termin.");
     state = plan(

@@ -30,6 +30,24 @@ const messageDateFormat = new Intl.DateTimeFormat("pl-PL", {
 
 const customNameError = "Podaj nazwę własnego kroku.";
 
+type Draft = {
+  kind: string;
+  customLabel: string;
+  date: string;
+  time: string;
+  comment: string;
+};
+
+function draftChanged(current: Draft, opened: Draft) {
+  return (
+    current.kind !== opened.kind ||
+    current.customLabel.trim() !== opened.customLabel.trim() ||
+    current.date !== opened.date ||
+    current.time !== opened.time ||
+    current.comment.trim() !== opened.comment.trim()
+  );
+}
+
 export function NextStepCard({
   application,
   editable = false,
@@ -51,6 +69,13 @@ export function NextStepCard({
   const [error, setError] = useState("");
   const [completionError, setCompletionError] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  const [openedDraft, setOpenedDraft] = useState<Draft>({
+    kind: "",
+    customLabel: "",
+    date: "",
+    time: "",
+    comment: "",
+  });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const completeTriggerRef = useRef<HTMLButtonElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
@@ -65,6 +90,8 @@ export function NextStepCard({
   const step = application.nextStep;
   const status = nextStepStatus(application);
   const { terminal, completed } = status;
+  const hasChanges =
+    editing && !terminal && draftChanged({ kind, customLabel, date, time, comment }, openedDraft);
   const lastUpdate = application.nextStepUpdates.at(-1);
   const previous =
     lastUpdate?.reason === "updated" &&
@@ -102,20 +129,26 @@ export function NextStepCard({
   function edit() {
     setCompleting(false);
     setCompletionError("");
-    setKind(step?.kind ?? "");
-    setCustomLabel(step?.kind === "custom" ? step.label : "");
-    if (step?.scheduledFor && step.kind === "feedback") {
-      setDate(step.scheduledFor);
-      setTime("");
-    } else if (step?.scheduledFor) {
-      const values = meetingInputFromInstant(step.scheduledFor);
-      setDate(values.slice(0, 10));
-      setTime(values.slice(11, 16));
-    } else {
-      setDate("");
-      setTime("");
-    }
+    const values = step?.scheduledFor
+      ? step.kind === "feedback"
+        ? { date: step.scheduledFor, time: "" }
+        : {
+            date: meetingInputFromInstant(step.scheduledFor).slice(0, 10),
+            time: meetingInputFromInstant(step.scheduledFor).slice(11, 16),
+          }
+      : { date: "", time: "" };
+    const opened: Draft = {
+      kind: step?.kind ?? "",
+      customLabel: step?.kind === "custom" ? step.label : "",
+      ...values,
+      comment: "",
+    };
+    setKind(opened.kind);
+    setCustomLabel(opened.customLabel);
+    setDate(opened.date);
+    setTime(opened.time);
     setComment("");
+    setOpenedDraft(opened);
     setError("");
     setAnnouncement("");
     focusAfter.current = step ? "date" : "kind";
@@ -234,6 +267,7 @@ export function NextStepCard({
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
+            if (step && !hasChanges) return;
             setError("");
             try {
               if (!kind) {
@@ -429,7 +463,7 @@ export function NextStepCard({
             </p>
           )}
           <div className="record-actions">
-            <Button type="submit">Zapisz i przekaż kandydatowi</Button>
+            {(!step || hasChanges) && <Button type="submit">Zapisz i przekaż kandydatowi</Button>}
             <Button
               type="button"
               variant="outline"

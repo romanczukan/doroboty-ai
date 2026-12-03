@@ -390,6 +390,7 @@ export function transition(
     if (["withdrawn", "rejected", "hired"].includes(application.stage))
       fail("Ten proces został zakończony.");
     const { step, comment } = nextStepInputSchema.parse(action);
+    if (sameNextStep(application.nextStep, step) && !comment) return s;
     application.nextStepUpdates.push({
       at: now,
       before: application.nextStep,

@@ -171,6 +171,45 @@ test("recruiter marks a planned step complete and both roles see its result", as
   await expect(card(page)).toContainText("Do 27 stycznia 2027");
 });
 
+test("recruiter can only cancel an unchanged next-step edit", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
+  await selectStep(page, card(page), "Pierwsza rozmowa");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2027-02-10");
+  await pickTime(page, card(page), "09", "00");
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  const updatesBefore = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!).applications[0].nextStepUpdates.length,
+    STORAGE_KEY,
+  );
+
+  await card(page).getByRole("button", { name: "Zmień ustalenia" }).click();
+  const save = card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" });
+  await expect(save).toHaveCount(0);
+  await expect(card(page).getByRole("button", { name: "Anuluj", exact: true })).toBeVisible();
+
+  const date = card(page).getByLabel("Data spotkania", { exact: false });
+  await date.fill("2027-02-11");
+  await expect(save).toBeVisible();
+  await date.fill("2027-02-10");
+  await expect(save).toHaveCount(0);
+
+  const comment = card(page).getByLabel("Komentarz dla kandydata", { exact: false });
+  await comment.fill("Nowa wiadomość.");
+  await expect(save).toBeVisible();
+  await comment.fill("   ");
+  await expect(save).toHaveCount(0);
+
+  await card(page).getByRole("button", { name: "Anuluj", exact: true }).click();
+  await expect(card(page)).toContainText("10 lutego 2027");
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).applications[0].nextStepUpdates.length,
+      STORAGE_KEY,
+    ),
+  ).toBe(updatesBefore);
+});
+
 test("recruiter adds a custom next step and editing keeps its public name", async ({ page }) => {
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await page
