@@ -520,6 +520,17 @@
 .next-step-fields > div {
   min-width: 0;
 }
+.next-step-datetime {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+.next-step-datetime > div {
+  min-width: 0;
+}
+.next-step-datetime input {
+  min-width: 0;
+}
 .next-step-form label {
   display: block;
   margin-bottom: 8px;
@@ -546,6 +557,9 @@
   }
 }
 @media (max-width: 600px) {
+  .next-step-datetime {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .next-step-card {
     margin-top: 24px;
     padding: 20px 16px;

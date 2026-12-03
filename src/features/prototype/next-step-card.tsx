@@ -40,14 +40,16 @@ export function NextStepCard({
   const [kind, setKind] = useState("");
   const [customLabel, setCustomLabel] = useState("");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLInputElement>(null);
   const customLabelRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const focusAfter = useRef<"kind" | "date" | "trigger" | "heading" | null>(null);
+  const focusAfter = useRef<"kind" | "date" | "time" | "trigger" | "heading" | null>(null);
   const focusCustomLabel = useRef(false);
   const step = application.nextStep;
   const status = nextStepStatus(application);
@@ -70,6 +72,7 @@ export function NextStepCard({
   useLayoutEffect(() => {
     const target = focusAfter.current;
     if (target === "date") dateRef.current?.focus();
+    if (target === "time") timeRef.current?.focus();
     if (target === "kind") document.getElementById(`${id}-kind`)?.focus();
     if (target === "trigger") triggerRef.current?.focus();
     if (target === "heading") headingRef.current?.focus();
@@ -86,13 +89,17 @@ export function NextStepCard({
   function edit() {
     setKind(step?.kind ?? "");
     setCustomLabel(step?.kind === "custom" ? step.label : "");
-    setDate(
-      step?.scheduledFor
-        ? step.kind === "feedback"
-          ? step.scheduledFor
-          : meetingInputFromInstant(step.scheduledFor)
-        : "",
-    );
+    if (step?.scheduledFor && step.kind === "feedback") {
+      setDate(step.scheduledFor);
+      setTime("");
+    } else if (step?.scheduledFor) {
+      const values = meetingInputFromInstant(step.scheduledFor);
+      setDate(values.slice(0, 10));
+      setTime(values.slice(11, 16));
+    } else {
+      setDate("");
+      setTime("");
+    }
     setComment("");
     setError("");
     setAnnouncement("");
@@ -200,10 +207,20 @@ export function NextStepCard({
                 customLabelRef.current?.focus();
                 return;
               }
+              if (kind !== "feedback" && !date && time) {
+                setError("Podaj datę.");
+                dateRef.current?.focus();
+                return;
+              }
+              if (kind !== "feedback" && date && !time) {
+                setError("Podaj godzinę.");
+                timeRef.current?.focus();
+                return;
+              }
               const scheduledFor = date
                 ? kind === "feedback"
                   ? date
-                  : meetingInputToInstant(date)
+                  : meetingInputToInstant(`${date}T${time}`)
                 : null;
               const input = nextStepInputSchema.safeParse({
                 step:
@@ -247,8 +264,16 @@ export function NextStepCard({
                 ]}
                 placeholder="Wybierz kolejny krok"
                 onValueChange={(value) => {
-                  if ((value === "feedback") !== (kind === "feedback")) setDate("");
-                  if (error === customNameError) setError("");
+                  if ((value === "feedback") !== (kind === "feedback")) {
+                    setDate("");
+                    setTime("");
+                  }
+                  if (
+                    error === customNameError ||
+                    error === "Podaj datę." ||
+                    error === "Podaj godzinę."
+                  )
+                    setError("");
                   focusCustomLabel.current = value === "custom";
                   setKind(value);
                 }}
@@ -281,27 +306,68 @@ export function NextStepCard({
               )}
             </div>
             <div>
-              <label htmlFor={`${id}-date`}>
-                {kind === "feedback"
-                  ? "Termin przekazania feedbacku"
-                  : kind === "custom"
-                    ? "Data i godzina"
-                    : "Data i godzina spotkania"}{" "}
-                <span className="record-caption">(opcjonalnie)</span>
-              </label>
-              <Input
-                ref={dateRef}
-                id={`${id}-date`}
-                type={kind === "feedback" ? "date" : "datetime-local"}
-                value={date}
-                aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
-                onChange={(event) => setDate(event.target.value)}
-              />
+              {kind === "feedback" ? (
+                <>
+                  <label htmlFor={`${id}-date`}>
+                    Termin przekazania feedbacku{" "}
+                    <span className="record-caption">(opcjonalnie)</span>
+                  </label>
+                  <Input
+                    ref={dateRef}
+                    id={`${id}-date`}
+                    type="date"
+                    value={date}
+                    aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
+                    onChange={(event) => setDate(event.target.value)}
+                  />
+                </>
+              ) : (
+                <div className="next-step-datetime">
+                  <div>
+                    <label htmlFor={`${id}-date`}>
+                      {kind === "custom" ? "Data" : "Data spotkania"}{" "}
+                      <span className="record-caption">(opcjonalnie)</span>
+                    </label>
+                    <Input
+                      ref={dateRef}
+                      id={`${id}-date`}
+                      type="date"
+                      value={date}
+                      aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
+                      onChange={(event) => {
+                        setDate(event.target.value);
+                        if (error === "Podaj datę." && event.target.value) setError("");
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`${id}-time`}>Godzina</label>
+                    <Input
+                      ref={timeRef}
+                      id={`${id}-time`}
+                      type="time"
+                      value={time}
+                      aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
+                      onChange={(event) => {
+                        setTime(event.target.value);
+                        if (error === "Podaj godzinę." && event.target.value) setError("");
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               <p id={`${id}-date-hint`} className="record-caption">
-                {kind === "feedback"
-                  ? "Dzień, do którego kandydat otrzyma feedback."
-                  : "Podaj godzinę w Polsce (Europe/Warsaw)."}{" "}
-                Bez daty krok pozostanie do uzupełnienia.
+                {kind === "feedback" ? (
+                  <>
+                    Dzień, do którego kandydat otrzyma feedback. Bez daty krok pozostanie do
+                    uzupełnienia.
+                  </>
+                ) : (
+                  <>
+                    Podaj godzinę w Polsce (Europe/Warsaw). Bez daty i godziny krok pozostanie do
+                    uzupełnienia.
+                  </>
+                )}
               </p>
             </div>
           </div>

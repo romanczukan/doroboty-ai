@@ -42,7 +42,7 @@ const wallFormat = new Intl.DateTimeFormat("sv-SE", {
   hourCycle: "h23",
 });
 
-/** Native datetime-local values are Polish wall time, independent of the device zone. */
+/** Meeting date and time inputs are Polish wall time, independent of the device zone. */
 export function meetingInputFromInstant(instant: string) {
   const parts = Object.fromEntries(
     wallFormat.formatToParts(new Date(instant)).map(({ type, value }) => [type, value]),

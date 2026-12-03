@@ -52,9 +52,8 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   await expect(card(page).getByRole("button")).toHaveCount(0);
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await card(page).getByRole("button", { name: "Uzupełnij termin" }).click();
-  await card(page)
-    .getByLabel("Data i godzina spotkania", { exact: false })
-    .fill("2026-11-17T10:00");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-11-17");
+  await card(page).getByLabel("Godzina", { exact: true }).fill("10:00");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await expect(card(page)).toContainText("17 listopada 2026");
   expect(
@@ -64,9 +63,8 @@ test("recruiter fills missing agreements, reschedules and shares public comments
     ),
   ).toBe("2026-11-17T09:00:00.000Z");
   await card(page).getByRole("button", { name: "Zmień ustalenia" }).click();
-  await card(page)
-    .getByLabel("Data i godzina spotkania", { exact: false })
-    .fill("2026-11-18T11:30");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-11-18");
+  await card(page).getByLabel("Godzina", { exact: true }).fill("11:30");
   await card(page)
     .getByLabel("Komentarz dla kandydata", { exact: false })
     .fill("Przepraszam za zmianę. Porozmawiamy w środę o 11:30.");
@@ -98,7 +96,8 @@ test("recruiter adds a custom next step and editing keeps its public name", asyn
   await expect(card(page).getByRole("alert")).toHaveText("Podaj nazwę własnego kroku.");
   await expect(customName).toBeFocused();
   await customName.fill("  Zadanie rekrutacyjne  ");
-  await card(page).getByLabel("Data i godzina", { exact: false }).fill("2026-11-26T15:00");
+  await card(page).getByLabel(/^Data/).fill("2026-11-26");
+  await card(page).getByLabel("Godzina", { exact: true }).fill("15:00");
   await card(page)
     .getByLabel("Komentarz dla kandydata", { exact: false })
     .fill("Szczegóły zadania wysłałem mailem.");
@@ -119,9 +118,8 @@ test("recruiter adds a custom next step and editing keeps its public name", asyn
   await expect(card(page).getByLabel("Nazwa własnego kroku", { exact: true })).toHaveValue(
     "Zadanie rekrutacyjne",
   );
-  await expect(card(page).getByLabel("Data i godzina", { exact: false })).toHaveValue(
-    "2026-11-26T15:00",
-  );
+  await expect(card(page).getByLabel(/^Data/)).toHaveValue("2026-11-26");
+  await expect(card(page).getByLabel("Godzina", { exact: true })).toHaveValue("15:00");
   await card(page).getByRole("button", { name: "Anuluj", exact: true }).click();
   expect(
     await page.evaluate(
@@ -171,9 +169,8 @@ test("completed conversation closes its plan; feedback, technical evaluation and
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await card(page).getByRole("button", { name: "Zmień ustalenia" }).click();
   await selectStep(page, card(page), "Ewaluacja techniczna");
-  await card(page)
-    .getByLabel("Data i godzina spotkania", { exact: false })
-    .fill("2026-11-24T14:00");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-11-24");
+  await card(page).getByLabel("Godzina", { exact: true }).fill("14:00");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await page.getByRole("button", { name: "Kolejny etap", exact: true }).click();
   await expect(card(page)).toContainText("Ewaluacja techniczna");
@@ -204,9 +201,11 @@ test("planning supports keyboard, cancellation, validation, long comments and na
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await expect(card(page).getByRole("alert")).toHaveText("Wybierz kolejny krok.");
   await selectStep(page, card(page), "Pierwsza rozmowa");
-  await card(page)
-    .getByLabel("Data i godzina spotkania", { exact: false })
-    .fill("2026-03-29T02:30");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-03-29");
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page).getByRole("alert")).toHaveText("Podaj godzinę.");
+  await expect(card(page).getByLabel("Godzina", { exact: true })).toBeFocused();
+  await card(page).getByLabel("Godzina", { exact: true }).fill("02:30");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await expect(card(page).getByRole("alert")).toContainText("zmiany czasu");
   await card(page).getByRole("button", { name: "Anuluj", exact: true }).click();
@@ -214,9 +213,8 @@ test("planning supports keyboard, cancellation, validation, long comments and na
   await expect(card(page)).toContainText("Nie ustalono kolejnego kroku");
   await trigger.click();
   await selectStep(page, card(page), "Ewaluacja techniczna");
-  await card(page)
-    .getByLabel("Data i godzina spotkania", { exact: false })
-    .fill("2026-11-24T14:00");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-11-24");
+  await card(page).getByLabel("Godzina", { exact: true }).fill("14:00");
   const publicText = "DługiKomentarzBezSpacji".repeat(75);
   await card(page).getByLabel("Komentarz dla kandydata", { exact: false }).fill(publicText);
   for (const width of [1280, 390, 320]) {
