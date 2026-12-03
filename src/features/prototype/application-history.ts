@@ -1,5 +1,5 @@
 import { stageLabels, type Application } from "./model";
-import { formatNextStepDate, nextStepLabel } from "./next-steps";
+import { formatCompletedOn, formatNextStepDate, nextStepLabel } from "./next-steps";
 
 export type ApplicationHistoryItem = {
   id: string;
@@ -20,7 +20,16 @@ export function applicationHistory(application: Application, audience: "employer
     publicComment: event.publicComment,
   }));
   application.nextStepUpdates.forEach((update, index) => {
-    // Completion/closure is already represented by its corresponding stage event.
+    if (update.reason === "completed" && update.completedOn && update.before) {
+      items.push({
+        id: `plan-${index}`,
+        title: "Krok zrealizowany",
+        at: update.at,
+        details: `${nextStepLabel(update.before)} · ${formatCompletedOn(update.completedOn)}`,
+      });
+      return;
+    }
+    // Completion/closure caused by a stage change is already represented by that stage event.
     if (update.reason !== "updated" || !update.after) return;
     const changedDate =
       update.before?.kind === update.after.kind &&

@@ -96,6 +96,81 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   });
 });
 
+test("recruiter marks a planned step complete and both roles see its result", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
+  await selectStep(page, card(page), "Pierwsza rozmowa");
+  await card(page).getByLabel("Data spotkania", { exact: false }).fill("2027-01-20");
+  await pickTime(page, card(page), "10", "00");
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page)).toContainText("Zmień ustalenia");
+  const completeTrigger = card(page).getByRole("button", { name: "Krok zrealizowany" });
+  await completeTrigger.click();
+  const completedOn = card(page).getByLabel("Kiedy krok został zrealizowany?");
+  await expect(completedOn).toBeFocused();
+  await card(page).getByRole("button", { name: "Anuluj", exact: true }).click();
+  await expect(completeTrigger).toBeFocused();
+  await completeTrigger.click();
+  await expect(completedOn).toBeFocused();
+  await completedOn.fill("2099-01-01");
+  await card(page).getByRole("button", { name: "Zapisz realizację" }).click();
+  await expect(card(page).getByRole("alert")).toHaveText(
+    "Data realizacji nie może być w przyszłości.",
+  );
+  await expect(completedOn).toBeFocused();
+  await completedOn.fill("2020-01-15");
+  await card(page).getByRole("button", { name: "Zapisz realizację" }).click();
+  await expect(card(page)).toContainText("Pierwsza rozmowa");
+  await expect(card(page)).toContainText("Zrealizowano: 15 stycznia 2020");
+  await expect(card(page)).toContainText("Zrealizowano");
+  await expect(card(page).getByRole("button", { name: "Krok zrealizowany" })).toHaveCount(0);
+  await expect(card(page).getByRole("button", { name: "Ustal kolejny krok" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kolejne kroki", exact: true })).toBeFocused();
+  await page.screenshot({
+    path: "artifacts/step-completed/employer-completed.png",
+    fullPage: true,
+  });
+  await expect(
+    page.getByRole("region", { name: "Historia procesu" }).getByText("Krok zrealizowany"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Pierwsza rozmowa · 15 stycznia 2020", { exact: true }),
+  ).toBeVisible();
+
+  await choose(page, "Marek Nowak", candidateUrl);
+  await expect(card(page)).toContainText("Pierwsza rozmowa");
+  await expect(card(page)).toContainText("Zrealizowano: 15 stycznia 2020");
+  await expect(card(page).getByRole("button")).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Historia procesu" }).getByText("Krok zrealizowany"),
+  ).toBeVisible();
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  const accessibility = await new AxeBuilder({ page }).include(".recruiting-record").analyze();
+  expect(accessibility.violations).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.screenshot({
+    path: "artifacts/step-completed/candidate-completed-mobile.png",
+    fullPage: true,
+  });
+
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
+  await selectStep(page, card(page), "Przekazanie feedbacku");
+  await card(page).getByLabel("Termin przekazania feedbacku", { exact: false }).fill("2027-01-27");
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page)).toContainText("Przekazanie feedbacku");
+  await expect(
+    page.getByRole("region", { name: "Historia procesu" }).getByText("Krok zrealizowany"),
+  ).toBeVisible();
+  await choose(page, "Marek Nowak", candidateUrl);
+  await expect(card(page)).toContainText("Do 27 stycznia 2027");
+});
+
 test("recruiter adds a custom next step and editing keeps its public name", async ({ page }) => {
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await page

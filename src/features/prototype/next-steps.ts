@@ -29,6 +29,7 @@ export const nextStepUpdateSchema = z.object({
   after: nextStepSchema.nullable(),
   reason: z.enum(["updated", "completed", "closed"]),
   comment: publicCommentSchema,
+  completedOn: z.iso.date().nullable().default(null),
 });
 export type NextStepUpdate = z.infer<typeof nextStepUpdateSchema>;
 
@@ -88,6 +89,35 @@ export function formatNextStepDate(step: NextStep) {
 
 export function nextStepLabel(step: NextStep) {
   return step.kind === "custom" ? step.label : nextStepLabels[step.kind];
+}
+
+const dateOnlyFormat = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const calendarDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Warsaw",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Calendar date in Poland, independent of the device time zone. */
+export function currentWarsawDate(instant: string | Date = new Date()) {
+  return calendarDateFormat.format(typeof instant === "string" ? new Date(instant) : instant);
+}
+
+export function validateCompletionDate(value: string, now: Date = new Date()) {
+  if (!z.iso.date().safeParse(value).success) return "Podaj poprawną datę realizacji.";
+  if (value > currentWarsawDate(now)) return "Data realizacji nie może być w przyszłości.";
+  return "";
+}
+
+export function formatCompletedOn(value: string) {
+  return dateOnlyFormat.format(new Date(`${value}T12:00:00.000Z`));
 }
 
 export function sameNextStep(a: NextStep | null, b: NextStep | null) {

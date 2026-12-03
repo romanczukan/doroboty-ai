@@ -7,6 +7,14 @@ export function nextStepStatus(
   const terminal = ["withdrawn", "rejected", "hired"].includes(application.stage);
   const lastUpdate = application.nextStepUpdates.at(-1);
   const previous = lastUpdate?.before;
+  const completed =
+    !terminal &&
+    !step &&
+    lastUpdate?.reason === "completed" &&
+    lastUpdate.completedOn &&
+    lastUpdate.before
+      ? { step: lastUpdate.before, on: lastUpdate.completedOn }
+      : null;
   const rescheduled = Boolean(
     lastUpdate?.reason === "updated" &&
     previous &&
@@ -18,14 +26,17 @@ export function nextStepStatus(
 
   return {
     terminal,
-    incomplete: !terminal && (!step || !step.scheduledFor),
+    completed,
+    incomplete: !terminal && !completed && (!step || !step.scheduledFor),
     rescheduled,
     label: terminal
       ? "Proces zakończony"
-      : !step || !step.scheduledFor
-        ? "Do uzupełnienia"
-        : rescheduled
-          ? "Termin zmieniony"
-          : "Zaplanowano",
+      : completed
+        ? "Zrealizowano"
+        : !step || !step.scheduledFor
+          ? "Do uzupełnienia"
+          : rescheduled
+            ? "Termin zmieniony"
+            : "Zaplanowano",
   };
 }

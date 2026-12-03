@@ -1,12 +1,14 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { usePostHog } from "@posthog/react";
-import { CalendarDays, CircleAlert } from "lucide-react";
+import { CalendarDays, Check, CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Application } from "./model";
 import {
+  currentWarsawDate,
+  formatCompletedOn,
   formatNextStepDate,
   meetingInputFromInstant,
   meetingInputToInstant,
@@ -14,6 +16,7 @@ import {
   nextStepKinds,
   nextStepLabel,
   nextStepLabels,
+  validateCompletionDate,
 } from "./next-steps";
 import { nextStepStatus } from "./next-step-status";
 import { usePrototype } from "./store";
@@ -38,23 +41,30 @@ export function NextStepCard({
   const posthog = usePostHog();
   const id = useId();
   const [editing, setEditing] = useState(false);
+  const [completing, setCompleting] = useState(false);
   const [kind, setKind] = useState("");
   const [customLabel, setCustomLabel] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [comment, setComment] = useState("");
+  const [completedOn, setCompletedOn] = useState("");
   const [error, setError] = useState("");
+  const [completionError, setCompletionError] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const completeTriggerRef = useRef<HTMLButtonElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const completedOnRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLButtonElement>(null);
   const customLabelRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const focusAfter = useRef<"kind" | "date" | "time" | "trigger" | "heading" | null>(null);
+  const focusAfter = useRef<
+    "kind" | "date" | "time" | "trigger" | "completeDate" | "completeTrigger" | "heading" | null
+  >(null);
   const focusCustomLabel = useRef(false);
   const step = application.nextStep;
   const status = nextStepStatus(application);
-  const { terminal } = status;
+  const { terminal, completed } = status;
   const lastUpdate = application.nextStepUpdates.at(-1);
   const previous =
     lastUpdate?.reason === "updated" &&
@@ -73,12 +83,14 @@ export function NextStepCard({
   useLayoutEffect(() => {
     const target = focusAfter.current;
     if (target === "date") dateRef.current?.focus();
+    if (target === "completeDate") completedOnRef.current?.focus();
     if (target === "time") timeRef.current?.focus();
     if (target === "kind") document.getElementById(`${id}-kind`)?.focus();
     if (target === "trigger") triggerRef.current?.focus();
+    if (target === "completeTrigger") completeTriggerRef.current?.focus();
     if (target === "heading") headingRef.current?.focus();
     focusAfter.current = null;
-  }, [editing, id]);
+  }, [editing, completing, id]);
 
   useLayoutEffect(() => {
     if (focusCustomLabel.current && kind === "custom") {
@@ -88,6 +100,8 @@ export function NextStepCard({
   }, [kind]);
 
   function edit() {
+    setCompleting(false);
+    setCompletionError("");
     setKind(step?.kind ?? "");
     setCustomLabel(step?.kind === "custom" ? step.label : "");
     if (step?.scheduledFor && step.kind === "feedback") {
@@ -108,6 +122,15 @@ export function NextStepCard({
     setEditing(true);
   }
 
+  function startCompletion() {
+    setEditing(false);
+    setError("");
+    setCompletionError("");
+    setCompletedOn(currentWarsawDate());
+    focusAfter.current = "completeDate";
+    setCompleting(true);
+  }
+
   return (
     <section className="next-step-card" aria-labelledby={`${id}-heading`}>
       <div className="next-step-card-heading">
@@ -125,15 +148,24 @@ export function NextStepCard({
           ? "Brak kolejnych działań"
           : step
             ? nextStepLabel(step)
-            : editable
-              ? "Nie ustalono kolejnego kroku"
-              : "Czekamy na ustalenie kolejnego kroku"}
+            : completed
+              ? nextStepLabel(completed.step)
+              : editable
+                ? "Nie ustalono kolejnego kroku"
+                : "Czekamy na ustalenie kolejnego kroku"}
       </h3>
       {terminal ? (
         <p className="record-caption">
           {application.stage === "withdrawn"
             ? "Aplikacja została wycofana."
             : "Proces rekrutacyjny został zakończony."}
+        </p>
+      ) : completed ? (
+        <p className="next-step-date next-step-completed">
+          <Check aria-hidden="true" size={18} />
+          <span>
+            Zrealizowano: <time dateTime={completed.on}>{formatCompletedOn(completed.on)}</time>
+          </span>
         </p>
       ) : step ? (
         <>
@@ -180,7 +212,7 @@ export function NextStepCard({
           <p>{message.comment}</p>
         </div>
       )}
-      {!terminal && editable && !editing && (
+      {!terminal && editable && !editing && !completing && (
         <div className="record-actions">
           <Button ref={triggerRef} onClick={edit}>
             {!step
@@ -189,6 +221,11 @@ export function NextStepCard({
                 ? "Uzupełnij termin"
                 : "Zmień ustalenia"}
           </Button>
+          {step && (
+            <Button ref={completeTriggerRef} variant="outline" onClick={startCompletion}>
+              Krok zrealizowany
+            </Button>
+          )}
         </div>
       )}
       {!terminal && editable && editing && (
@@ -400,6 +437,75 @@ export function NextStepCard({
                 focusAfter.current = "trigger";
                 setEditing(false);
                 setError("");
+              }}
+            >
+              Anuluj
+            </Button>
+          </div>
+        </form>
+      )}
+      {!terminal && editable && completing && step && (
+        <form
+          className="next-step-form next-step-completion-form"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            setCompletionError("");
+            const problem = validateCompletionDate(completedOn);
+            if (problem) {
+              setCompletionError(problem);
+              completedOnRef.current?.focus();
+              return;
+            }
+            if (
+              run({
+                type: "complete_step",
+                applicationId: application.id,
+                completedOn,
+              })
+            ) {
+              posthog.capture("application_next_step_completed", {
+                next_step_kind: step.kind,
+              });
+              focusAfter.current = "heading";
+              setCompleting(false);
+              setAnnouncement("Oznaczono krok jako zrealizowany. Możesz ustalić kolejny krok.");
+            }
+          }}
+        >
+          <div>
+            <label htmlFor={`${id}-completed-on`}>Kiedy krok został zrealizowany?</label>
+            <Input
+              ref={completedOnRef}
+              id={`${id}-completed-on`}
+              type="date"
+              value={completedOn}
+              max={currentWarsawDate()}
+              aria-invalid={Boolean(completionError)}
+              aria-describedby={`${id}-completed-on-hint${completionError ? ` ${id}-completed-on-error` : ""}`}
+              onChange={(event) => {
+                setCompletedOn(event.target.value);
+                if (completionError) setCompletionError("");
+              }}
+            />
+            <p id={`${id}-completed-on-hint`} className="record-caption">
+              Podaj datę w Polsce (Europe/Warsaw). Nie może być w przyszłości.
+            </p>
+          </div>
+          {completionError && (
+            <p className="next-step-error" id={`${id}-completed-on-error`} role="alert">
+              {completionError}
+            </p>
+          )}
+          <div className="record-actions">
+            <Button type="submit">Zapisz realizację</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                focusAfter.current = "completeTrigger";
+                setCompleting(false);
+                setCompletionError("");
               }}
             >
               Anuluj
