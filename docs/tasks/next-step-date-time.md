@@ -10,7 +10,8 @@ The editor should make the hour an explicit, separately labelled control.
 Acceptance criteria:
 
 - Interview, technical evaluation and custom steps render a date input and a
-  time input side by side; feedback keeps its date-only field.
+  dedicated click-only time picker side by side; feedback keeps its date-only
+  field.
 - The time value stays Polish wall time (`Europe/Warsaw`) and is combined with
   the date before validation and storage, so stored instants do not change.
 - A date without an hour (or an hour without a date) shows a Polish inline error
@@ -30,16 +31,24 @@ Acceptance criteria:
 ## Results
 
 - Replaced the single `datetime-local` field with a native date input and a
-  separate time input. Preset meetings are labelled “Data spotkania” and
+  dedicated time picker. Preset meetings are labelled “Data spotkania” and
   “Godzina”; custom steps use “Data” and “Godzina”; feedback keeps a single
   “Termin przekazania feedbacku” date field.
-- Added a narrow-screen stack for the two controls. Values are combined into the
-  existing `YYYY-MM-DDTHH:mm` wall-time string, so `meetingInputToInstant`,
-  history, storage and Europe/Warsaw DST validation are unchanged.
+- The first iteration used `<input type="time">`, but recruiters still had to
+  type the hour. The final picker is a Base UI popover opened from the “Godzina”
+  field: scrollable hour and minute columns, yellow selection, “Wyczyść” and
+  “Gotowe”. A mouse or touch alone is enough; no keyboard entry is required.
+- Minutes become available after an hour is chosen; choosing an hour without
+  minutes stores `:00`. Editing an existing meeting centres both columns on the
+  stored hour and minute.
+- Added a narrow-screen stack for the date and picker controls. Values are
+  combined into the existing `YYYY-MM-DDTHH:mm` wall-time string, so
+  `meetingInputToInstant`, history, storage and Europe/Warsaw DST validation are
+  unchanged.
 - Added “Podaj datę.” and “Podaj godzinę.” validation with focus on the missing
   control; the error clears as soon as that control receives a value.
-- Browser journeys were updated to fill both controls and now assert the
-  missing-hour error. The four next-step journeys pass with
+- Browser journeys now choose hours and minutes through the picker dialog and
+  assert the missing-hour error. The four next-step journeys pass with
   `PLAYWRIGHT_CHANNEL=chrome` after a production build.
 - `FEATURES.md` was reviewed and does not need an update: EMP-11 already states
   that meetings use optional `Europe/Warsaw` dates and that stored planning data
@@ -50,7 +59,7 @@ Acceptance criteria:
   The default-parallel browser run hit two Chrome launch timeouts before any
   page loaded; the complete suite passed 40/40 with `--workers=4`, and the four
   next-step journeys also passed on their own.
-- Inspected the editor at 1280 px and 390 px: date and time sit side by side on
-  wide screens and stack into full-width fields on narrow screens without
-  horizontal overflow.
-- Changes are committed locally on `main` and were not pushed.
+- Inspected the open picker at 1280 px and 390 px and ran axe on the card: no
+  violations and no horizontal overflow.
+- The first iteration is committed on `main`; the picker follow-up is a second
+  local commit. Nothing was pushed.

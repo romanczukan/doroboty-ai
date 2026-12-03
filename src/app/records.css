@@ -531,6 +531,118 @@
 .next-step-datetime input {
   min-width: 0;
 }
+.time-picker {
+  min-width: 0;
+}
+.time-picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gui-space-xs);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gui-space-s);
+  border: 1px solid var(--gui-edge);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-control);
+  color: var(--gui-text);
+  font: inherit;
+  font-size: var(--gui-text-s);
+  line-height: var(--gui-leading-s);
+  text-align: left;
+  cursor: pointer;
+}
+.time-picker-trigger [data-placeholder="true"] {
+  color: var(--gui-text-muted-accessible);
+}
+.time-picker-trigger:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 2px;
+}
+.time-picker-trigger[aria-invalid="true"] {
+  background: var(--gui-error-transparent);
+}
+.time-picker-popup {
+  width: 232px;
+  padding: var(--gui-space-s);
+  border: 1px solid var(--gui-edge);
+  border-radius: var(--gui-radius-m);
+  background: var(--gui-surface);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--gui-edge) 16%, transparent);
+}
+.time-picker-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gui-space-s);
+}
+.time-picker-caption {
+  margin-bottom: 6px;
+  color: var(--gui-text-muted-accessible);
+  font-size: var(--gui-text-xs);
+  letter-spacing: var(--gui-tracking-xl);
+  text-transform: uppercase;
+}
+.time-picker-list {
+  display: grid;
+  gap: 2px;
+  max-height: 190px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.time-picker-option {
+  min-height: 34px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--gui-radius-xs);
+  background: transparent;
+  color: var(--gui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.time-picker-option:hover:not(:disabled) {
+  background: var(--gui-surface-muted);
+}
+.time-picker-option[aria-pressed="true"] {
+  background: var(--gui-color-1);
+  font-weight: 600;
+}
+.time-picker-option:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 1px;
+}
+.time-picker-option:disabled {
+  color: var(--gui-text-muted-accessible);
+  cursor: default;
+}
+.time-picker-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gui-space-xs);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gui-line);
+}
+.time-picker-action {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--gui-radius-xs);
+  background: transparent;
+  color: var(--gui-text);
+  font: inherit;
+  font-size: var(--gui-text-s);
+  cursor: pointer;
+}
+.time-picker-action:hover:not(:disabled) {
+  background: var(--gui-surface-muted);
+}
+.time-picker-action:disabled {
+  color: var(--gui-text-muted-accessible);
+  cursor: default;
+}
+.time-picker-done {
+  font-weight: 600;
+}
 .next-step-form label {
   display: block;
   margin-bottom: 8px;

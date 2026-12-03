@@ -17,6 +17,7 @@ import {
 } from "./next-steps";
 import { nextStepStatus } from "./next-step-status";
 import { usePrototype } from "./store";
+import { TimePicker } from "./time-picker";
 
 const messageDateFormat = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw",
@@ -46,7 +47,7 @@ export function NextStepCard({
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
-  const timeRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLButtonElement>(null);
   const customLabelRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusAfter = useRef<"kind" | "date" | "time" | "trigger" | "heading" | null>(null);
@@ -341,16 +342,15 @@ export function NextStepCard({
                     />
                   </div>
                   <div>
-                    <label htmlFor={`${id}-time`}>Godzina</label>
-                    <Input
-                      ref={timeRef}
+                    <TimePicker
                       id={`${id}-time`}
-                      type="time"
                       value={time}
-                      aria-describedby={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
-                      onChange={(event) => {
-                        setTime(event.target.value);
-                        if (error === "Podaj godzinę." && event.target.value) setError("");
+                      triggerRef={timeRef}
+                      describedBy={`${id}-date-hint${error && error !== customNameError ? ` ${id}-error` : ""}`}
+                      invalid={Boolean(error && error !== customNameError)}
+                      onChange={(nextTime) => {
+                        setTime(nextTime);
+                        if (error === "Podaj godzinę." && nextTime) setError("");
                       }}
                     />
                   </div>
