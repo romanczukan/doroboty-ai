@@ -1,5 +1,5 @@
 import type { Application } from "./model";
-import { formatNextStepDate, nextStepLabel } from "./next-steps";
+import { formatCompletedOn, formatNextStepDate, nextStepLabel } from "./next-steps";
 import { nextStepStatus } from "./next-step-status";
 
 export function NextStepSummary({ application }: { application: Application }) {
@@ -23,6 +23,14 @@ export function NextStepSummary({ application }: { application: Application }) {
             ) : (
               "Termin nie został jeszcze ustalony."
             )}
+          </p>
+        </>
+      ) : status.completed ? (
+        <>
+          <p className="application-next-step-kind">{nextStepLabel(status.completed.step)}</p>
+          <p className="application-next-step-date">
+            Zrealizowano:{" "}
+            <time dateTime={status.completed.on}>{formatCompletedOn(status.completed.on)}</time>
           </p>
         </>
       ) : (

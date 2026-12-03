@@ -3,11 +3,13 @@ import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
 import {
+  currentWarsawDate,
   nextStepSchema,
   nextStepInputSchema,
   nextStepUpdateSchema,
   publicCommentSchema,
   sameNextStep,
+  validateCompletionDate,
   type NextStep,
 } from "./next-steps";
 
@@ -201,6 +203,11 @@ export const stateSchema = z
           problem("Invalid next step update");
         if (update.reason !== "updated" && update.before === null)
           problem("Cannot close an absent next step");
+        if (
+          update.completedOn !== null &&
+          (update.reason !== "completed" || update.completedOn > currentWarsawDate(update.at))
+        )
+          problem("Invalid completion date");
         previousStep = update.after;
         previousAt = update.at;
       }
@@ -251,6 +258,7 @@ export type Action =
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string; publicComment?: string }
   | { type: "next_step"; applicationId: string; step: NextStep; comment: string }
+  | { type: "complete_step"; applicationId: string; completedOn: string }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
   | { type: "company"; name: string; description: string };
@@ -388,8 +396,28 @@ export function transition(
       after: step,
       reason: "updated",
       comment,
+      completedOn: null,
     });
     application.nextStep = step;
+  } else if (action.type === "complete_step") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      return fail("Nie można zrealizować tego kroku.");
+    if (["withdrawn", "rejected", "hired"].includes(application.stage))
+      fail("Ten proces został zakończony.");
+    if (!application.nextStep) fail("Nie ma zaplanowanego kroku do zrealizowania.");
+    const problem = validateCompletionDate(action.completedOn, new Date(now));
+    if (problem) fail(problem);
+    application.nextStepUpdates.push({
+      at: now,
+      before: application.nextStep,
+      after: null,
+      reason: "completed",
+      comment: "",
+      completedOn: action.completedOn,
+    });
+    application.nextStep = null;
   } else if (action.type === "stage" || action.type === "withdraw") {
     const application = s.applications.find((x) => x.id === action.applicationId);
     if (!application) return fail("Nie znaleziono aplikacji.");
@@ -427,6 +455,7 @@ export function transition(
         after: null,
         reason: terminal ? "closed" : "completed",
         comment: "",
+        completedOn: null,
       });
       application.nextStep = null;
     }

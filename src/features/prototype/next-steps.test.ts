@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState, stateSchema, transition, type State, type Stage } from "./model";
 import { applicationHistory } from "./application-history";
+import { nextStepStatus } from "./next-step-status";
 import { parseState, serializeState } from "./storage";
 import {
   formatNextStepDate,
@@ -33,6 +34,13 @@ function stage(state: State, value: Stage, publicComment = "") {
       note: "Private employer note",
       publicComment,
     },
+    now,
+  );
+}
+function complete(state: State, completedOn = "2026-11-10") {
+  return transition(
+    state,
+    { type: "complete_step", applicationId: "application-example", completedOn },
     now,
   );
 }
@@ -185,6 +193,117 @@ describe("next step planning and public history", () => {
       "first_conversation_held",
     );
     expect(state.applications[0].nextStep).toEqual(technical);
+  });
+  it("marks a planned step complete with an actual date without changing the stage", () => {
+    const before = plan(employer(), meeting, "Termin potwierdzony.");
+    const state = complete(before, "2026-11-10");
+    const record = state.applications[0];
+    expect(record.nextStep).toBeNull();
+    expect(record.stage).toBe(before.applications[0].stage);
+    expect(record.events).toEqual(before.applications[0].events);
+    expect(nextStepStatus(record)).toMatchObject({
+      label: "Zrealizowano",
+      incomplete: false,
+      completed: { step: meeting, on: "2026-11-10" },
+    });
+    expect(record.nextStepUpdates.at(-1)).toMatchObject({
+      before: meeting,
+      after: null,
+      reason: "completed",
+      completedOn: "2026-11-10",
+      at: now,
+    });
+    const history = applicationHistory(record, "candidate");
+    expect(history.at(-1)).toMatchObject({
+      title: "Krok zrealizowany",
+      at: now,
+    });
+    expect(history.at(-1)?.details).toContain("Pierwsza rozmowa");
+    expect(history.at(-1)?.details).toContain("10 listopada 2026");
+    expect(history.at(-1)?.details).not.toContain("17 listopada 2026");
+    expect(JSON.stringify(history)).not.toContain("Private employer note");
+    expect(parseState(serializeState(state)).applications[0].nextStepUpdates.at(-1)).toEqual(
+      record.nextStepUpdates.at(-1),
+    );
+  });
+  it("completes steps without a scheduled date and lets the employer plan the next steps", () => {
+    let state = complete(plan(employer(), { kind: "technical", scheduledFor: null }));
+    expect(state.applications[0].nextStep).toBeNull();
+    expect(state.applications[0].nextStepUpdates.at(-1)?.completedOn).toBe("2026-11-10");
+    const feedback = plan(state, { kind: "feedback", scheduledFor: "2026-11-20" });
+    expect(feedback.applications[0].nextStep).toEqual({
+      kind: "feedback",
+      scheduledFor: "2026-11-20",
+    });
+    expect(feedback.applications[0].nextStepUpdates).toHaveLength(3);
+    const history = applicationHistory(feedback.applications[0], "candidate");
+    expect(history.map((item) => item.title)).toEqual([
+      "Aplikacja wysłana",
+      "Ustalono kolejny krok",
+      "Krok zrealizowany",
+      "Ustalono kolejny krok",
+    ]);
+    state = complete(feedback, "2026-11-11");
+    expect(state.applications[0].nextStepUpdates.at(-1)).toMatchObject({
+      before: { kind: "feedback", scheduledFor: "2026-11-20" },
+      reason: "completed",
+      completedOn: "2026-11-11",
+    });
+    expect(applicationHistory(state.applications[0], "candidate").at(-1)?.details).toBe(
+      "Przekazanie feedbacku · 11 listopada 2026",
+    );
+  });
+  it("rejects future or invalid completion dates and unavailable targets", () => {
+    const planned = plan(employer(), meeting);
+    expect(() => complete(planned, "2026-11-13")).toThrow("przyszłości");
+    expect(() => complete(planned, "2026-02-30")).toThrow("poprawną datę");
+    expect(() => complete(employer(), "2026-11-10")).toThrow("zaplanowanego kroku");
+    expect(() =>
+      transition(
+        planned,
+        { type: "complete_step", applicationId: "missing", completedOn: "2026-11-10" },
+        now,
+      ),
+    ).toThrow();
+    for (const id of [
+      null,
+      "candidate-marek",
+      "candidate-anna",
+      "employer-northstar",
+      "operator",
+    ]) {
+      const state = transition(planned, { type: "select_person", id });
+      expect(() => complete(state)).toThrow();
+    }
+  });
+  it("uses the Polish calendar day for completion dates and old saves", () => {
+    const planned = plan(employer(), meeting);
+    const lateWarsaw = "2026-11-12T23:30:00.000Z";
+    expect(
+      transition(
+        planned,
+        { type: "complete_step", applicationId: "application-example", completedOn: "2026-11-13" },
+        lateWarsaw,
+      ).applications[0].nextStepUpdates.at(-1)?.completedOn,
+    ).toBe("2026-11-13");
+    expect(() =>
+      transition(
+        planned,
+        { type: "complete_step", applicationId: "application-example", completedOn: "2026-11-14" },
+        lateWarsaw,
+      ),
+    ).toThrow("przyszłości");
+    const raw = JSON.parse(serializeState(planned));
+    delete raw.applications[0].nextStepUpdates[0].completedOn;
+    expect(
+      parseState(JSON.stringify(raw)).applications[0].nextStepUpdates[0].completedOn,
+    ).toBeNull();
+    const inconsistent = complete(planned, "2026-11-10");
+    inconsistent.applications[0].nextStepUpdates.at(-1)!.completedOn = "2026-11-20";
+    expect(stateSchema.safeParse(inconsistent).success).toBe(false);
+    const misplaced = plan(employer(), meeting);
+    misplaced.applications[0].nextStepUpdates[0].completedOn = "2026-11-10";
+    expect(stateSchema.safeParse(misplaced).success).toBe(false);
   });
   it.each(["rejected", "withdrawn", "hired"] as const)(
     "closes plans and blocks further planning after %s",
