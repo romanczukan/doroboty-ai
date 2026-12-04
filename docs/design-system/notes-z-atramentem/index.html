@@ -16,7 +16,7 @@
     <aside class="index">
       <a class="doc-mark" href="#start"
         >Notes<br />
-        z atramentem<span>Dokumentacja · v1 do oceny</span></a
+        z atramentem<span>Dokumentacja · v1.1 do oceny</span></a
       >
       <nav aria-label="Sekcje dokumentacji">
         <a href="#legend">Jak czytać</a><a href="#foundations">Fundamenty</a
@@ -70,8 +70,7 @@
       </header>
       <h1 id="start">Notes z atramentem</h1>
       <p>
-        Dokumentacja dla designerów · v1 do oceny · 10 listopada 2026 · DoRoboty.ai, prototyp
-        lokalny
+        Dokumentacja dla designerów · v1.1 do oceny · 4 grudnia 2026 · DoRoboty.ai, prototyp lokalny
       </p>
       <p>
         Aktualny interfejs opisany na podstawie ekranów, wycinków oraz jawnie oznaczonych adnotacji
@@ -79,9 +78,14 @@
         nie zatwierdzone wydanie biblioteki.
       </p>
       <p>
+        <strong>v1.1 (4.12.2026):</strong> aktualizacja C20 i C21 po zmianie hierarchii kolorów
+        aplikacji. Pozostałe rodziny pozostają zapisem v1 z 10.11.2026.
+      </p>
+      <p>
         Najważniejsze decyzje: jasny papier i ciemniejszy beż tła, cienki atramentowy kontur,
-        brązowe nagłówki, żółte zaznaczenia, IBM Plex Serif we wszystkich rolach tekstu i spójny
-        szkicowy drwal. Stylizacja zachowuje istniejącą treść produktu.
+        brązowe nagłówki, IBM Plex Serif we wszystkich rolach tekstu i spójny szkicowy drwal. Żółty
+        oznacza aktywną nawigację i niezakończoną akcję; etap i Match Score są neutralnymi faktami z
+        małą kropką. Stylizacja zachowuje istniejącą treść produktu.
       </p>
       <p class="resource"><a href="components.md">Pełna wersja Markdown ↗</a></p>
       <p class="resource"><a href="evidence/manifest.json">Rejestr plików i pomiarów ↗</a></p>
@@ -372,9 +376,11 @@
       </p>
       <p>
         [<a href="#A01">A01</a>] Kolory procesu: score #FF6B79, #FFB15C, #FFE45B, #00C853 według
-        pasma <a href="#C21">C21</a>. Błąd/destrukcja #FC032D; sukces #00906C. To inne role niż
-        żółty wybór. Paleta neutralna ma historyczne aliasy i przezroczystości; poniższe tokeny kart
-        zapisują ich rzeczywiste wartości, bez proponowanej migracji.
+        pasma <a href="#C21">C21</a>, używane wyłącznie w małej kropce chipu. Etap ma neutralną
+        powierzchnię i kropkę statusu. Błąd/destrukcja #FC032D; sukces #00906C. Żółty jest
+        zarezerwowany dla aktywnej nawigacji i niezakończonej akcji, nie dla etapu ani score. Paleta
+        neutralna ma historyczne aliasy i przezroczystości; poniższe tokeny kart zapisują ich
+        rzeczywiste wartości, bez proponowanej migracji.
       </p>
       <h3 id="typography">Typografia: IBM Plex Serif wszędzie</h3>
       <p>
@@ -1036,7 +1042,7 @@
               <td>Proces</td>
               <td>
                 <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S24.jpg">S24</a>,
-                <a href="evidence/S37.jpg">S37</a>
+                <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S37.jpg">S37</a>
               </td>
             </tr>
             <tr>
@@ -1045,7 +1051,7 @@
               <td>Proces</td>
               <td>
                 <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S25.jpg">S25</a>,
-                <a href="evidence/S38.jpg">S38</a>, <a href="evidence/S39.jpg">S39</a>
+                <a href="evidence/S37.jpg">S37</a>, <a href="evidence/E24.jpg">E24</a>
               </td>
             </tr>
             <tr>
@@ -6961,7 +6967,8 @@
         <h3 id="C20-1">1. Cel i wybór</h3>
         <p>
           [P] Umożliwia przegląd i otwarcie konkretnej aplikacji. [R] Nie myl wiersza procesu z
-          kartą publicznej oferty <a href="#C11">C11</a>.
+          kartą publicznej oferty <a href="#C11">C11</a>. Wiersz pokazuje fakty procesu i tylko te
+          akcje, które wynikają z bieżącego stanu.
         </p>
         <h3 id="C20-2">2. Anatomia</h3>
         <div
@@ -6987,12 +6994,27 @@
               <tr>
                 <td>Etap</td>
                 <td>Widoczny</td>
-                <td>Stan aplikacji w tekście.</td>
+                <td>Neutralny badge z etykietą i małą kropką <a href="#C21">C21</a>.</td>
               </tr>
               <tr>
                 <td>Match Score</td>
-                <td>Widoczny w próbce</td>
-                <td>Nieinteraktywna etykieta procentowa <a href="#C21">C21</a>.</td>
+                <td>Widoczny</td>
+                <td>Neutralny chip z liczbą i kropką pasma <a href="#C21">C21</a>.</td>
+              </tr>
+              <tr>
+                <td>Panel kolejnych kroków</td>
+                <td>Zależny od stanu</td>
+                <td>Termin lub brak ustaleń; bez własnej ramki w liście.</td>
+              </tr>
+              <tr>
+                <td>Panel feedbacku</td>
+                <td>Dla odrzuconych</td>
+                <td>Status prośby lub wystawionego feedbacku; bez własnej ramki w liście.</td>
+              </tr>
+              <tr>
+                <td>Akcja gotowości</td>
+                <td>Warunkowa</td>
+                <td>Spokojny wiersz „Pomóż rekruterowi…” tylko przy braku gotowości.</td>
               </tr>
             </tbody>
           </table>
@@ -7017,14 +7039,29 @@
               <tr>
                 <td>Odbiorca</td>
                 <td>Kandydat / rekruter</td>
-                <td>Inna tożsamość główna i etykieta wyszukiwania</td>
+                <td>Inna tożsamość główna, opis i etykieta wyszukiwania</td>
                 <td>[P] <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S37.jpg">S37</a>.</td>
               </tr>
               <tr>
                 <td>Szerokość</td>
                 <td>Desktop / mobile</td>
-                <td>Zawijanie i układ pionowy</td>
+                <td>Dwie kolumny z pionową linią / jedna kolumna</td>
                 <td>[P] <a href="evidence/S23.jpg">S23</a>–<a href="evidence/S24.jpg">S24</a>.</td>
+              </tr>
+              <tr>
+                <td>Stan</td>
+                <td>Aktywny / zatrudniony / odrzucony / wycofany</td>
+                <td>Neutralny badge; kropka zmienia kolor</td>
+                <td>
+                  [P] <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S25.jpg">S25</a>;
+                  terminalne [T].
+                </td>
+              </tr>
+              <tr>
+                <td>Akcja</td>
+                <td>Kolejny krok / feedback / gotowość</td>
+                <td>Żółty tylko dla niezakończonej akcji</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S37.jpg">S37</a>.</td>
               </tr>
             </tbody>
           </table>
@@ -7056,11 +7093,25 @@
                 <td>Nie odtwarza karty oferty.</td>
               </tr>
               <tr>
+                <td>Etap</td>
+                <td>enum [<a href="#A04">A04</a>]</td>
+                <td>Aktywny / terminalny</td>
+                <td>Wynika z procesu</td>
+                <td>Etykieta tekstowa jest obowiązkowa.</td>
+              </tr>
+              <tr>
                 <td>Ocena</td>
                 <td>liczba [<a href="#A04">A04</a>]</td>
-                <td>72% w głównym przykładzie</td>
-                <td>Syntetyczna</td>
+                <td>0–100</td>
+                <td>Wartość syntetyczna</td>
                 <td>Nie jest rekomendacją zatrudnienia.</td>
+              </tr>
+              <tr>
+                <td>Niezakończona akcja</td>
+                <td>boolean</td>
+                <td>Krok, feedback lub gotowość</td>
+                <td>Wynika z rekordu</td>
+                <td>Tylko ten stan dostaje żółte wypełnienie.</td>
               </tr>
               <tr>
                 <td>Przejście</td>
@@ -7090,30 +7141,46 @@
             <tbody>
               <tr>
                 <td>--gui-surface</td>
-                <td>var(--gui-neutral-2)</td>
+                <td>#fffdf8</td>
                 <td>#fffdf8</td>
               </tr>
               <tr>
-                <td>--gui-edge</td>
+                <td>--gui-surface-muted</td>
+                <td>#f2ede4</td>
+                <td>#f2ede4</td>
+              </tr>
+              <tr>
+                <td>--gui-line</td>
+                <td>#c5bdb1</td>
+                <td>#c5bdb1</td>
+              </tr>
+              <tr>
+                <td>--gui-text</td>
                 <td>#171411</td>
                 <td>#171411</td>
+              </tr>
+              <tr>
+                <td>--gui-brand</td>
+                <td>#71472e</td>
+                <td>#71472e</td>
+              </tr>
+              <tr>
+                <td>--gui-color-1-transparent</td>
+                <td>#fbefbd</td>
+                <td>#fbefbd</td>
               </tr>
               <tr>
                 <td>--gui-radius-m</td>
                 <td>10px</td>
                 <td>10px</td>
               </tr>
-              <tr>
-                <td>--gui-match-yellow</td>
-                <td>#ffe45b</td>
-                <td>#ffe45b</td>
-              </tr>
             </tbody>
           </table>
         </div>
         <p>
           [P] Udokumentowany tryb: jasny. Brak źródła wizualnego dla dark/high contrast jako
-          osobnych wariantów. Konkretne użycie koloru zależy od części opisanych powyżej.
+          osobnych wariantów. Żółty jest zarezerwowany dla aktywnej nawigacji i niezakończonej
+          akcji; etap, score i komunikat sukcesu pozostają neutralne.
         </p>
         <h3 id="C20-6">6. Wymiary, odstępy i układ</h3>
         <div
@@ -7133,37 +7200,51 @@
             </thead>
             <tbody>
               <tr>
+                <td>Karta</td>
                 <td>Desktop</td>
-                <td>Układ</td>
-                <td>Treść po lewej, score po prawej</td>
+                <td>Treść po lewej, fakty i akcje po prawej</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>.</td>
+              </tr>
+              <tr>
+                <td>Pionowa linia</td>
+                <td>Desktop</td>
+                <td>Jedna linia w prawej kolumnie, startuje pod Match Score</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>.</td>
+              </tr>
+              <tr>
+                <td>Panele</td>
+                <td>Desktop</td>
+                <td>Bez własnych ramek, tła i paddingu; odstęp 16 px</td>
                 <td>[P] <a href="evidence/S23.jpg">S23</a>.</td>
               </tr>
               <tr>
                 <td>Mobile</td>
-                <td>Zawartość</td>
-                <td>Zawijana w dostępnej szerokości</td>
+                <td>&lt;=767 px</td>
+                <td>Jedna kolumna, bez pionowej linii</td>
                 <td>[P] <a href="evidence/S24.jpg">S24</a>.</td>
               </tr>
               <tr>
-                <td>Lista</td>
-                <td>Odstęp</td>
-                <td>Powtarzalny rytm kart</td>
-                <td>[P] Bez sztywnej wysokości dla wszystkich danych.</td>
+                <td>Gotowość</td>
+                <td>Oba</td>
+                <td>Wiersz linku, minimum 24 px wysokości, bez wypełnienia</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>; target [T].</td>
               </tr>
             </tbody>
           </table>
         </div>
         <h3 id="C20-7">7. Typografia</h3>
         <p>
-          [P] Tytuł/imię bold, firma spokojniejsza, etap zwykłym tekstem. Wszystko IBM Plex Serif;
-          score ma mocną etykietę.
+          [P] Tytuł/imię bold, firma spokojniejsza, etap semibold, Match Score regularny. Wszystko
+          IBM Plex Serif. Nagłówek panelu jest brązowy, treść panelu ma 14 px i spokojniejszą wagę
+          niż tytuł rekordu.
         </p>
         <h3 id="C20-8">8. Zachowanie i treść</h3>
         <p>
           [<a href="#A04">A04</a>] Otwarcie pokazuje rekord w kontekście danej roli. Wyszukiwanie
-          <a href="#C02">C02</a> filtruje lokalnie osobę i stanowisko. [P] Lista kandydata nie
-          pokazuje obecnie daty ani następnego kroku; data i historia są w detalu; osobny następny
-          krok nie jest tam wyszczególniony.
+          <a href="#C02">C02</a> filtruje lokalnie osobę i stanowisko. Lista kandydata pokazuje
+          etap, Match Score, panel kolejnych kroków lub feedbacku oraz akcję gotowości; rekruter
+          widzi osobę, rolę, opis i feedback. Stan terminalny nie pokazuje akcji procesu. Kolor
+          nigdy nie jest jedynym nośnikiem znaczenia.
         </p>
         <p>
           [R/T] Zachowaj polskie znaki i pełne znaczenie etykiet; sprawdź dłuższy tekst oraz
@@ -7186,14 +7267,19 @@
             </thead>
             <tbody>
               <tr>
-                <td>Jawny etap słowami</td>
-                <td>Sam kolor bez nazwy</td>
-                <td>[R] Znaczenie pozostaje czytelne.</td>
+                <td>Jawnego etapu i neutralnego badge'a</td>
+                <td>Żółtego wypełnienia etapu lub score</td>
+                <td>[R] Kolor ma jedno znaczenie, tekst pozostaje nośnikiem.</td>
               </tr>
               <tr>
-                <td>Oddziel score od decyzji rekrutera</td>
-                <td>Score jako przycisk „zaakceptuj”</td>
-                <td>[R] Nieinteraktywna informacja nie jest decyzją.</td>
+                <td>Żółtego tylko przy niezakończonej akcji</td>
+                <td>Kilku żółtych elementów konkurujących w karcie</td>
+                <td>[R] Użytkownik wie, co wymaga działania.</td>
+              </tr>
+              <tr>
+                <td>Jednej pionowej linii w prawej kolumnie</td>
+                <td>Panelu w panelu z pełnym obramowaniem</td>
+                <td>[R] Mniej zagnieżdżeń, spokojniejszy odczyt.</td>
               </tr>
             </tbody>
           </table>
@@ -7230,24 +7316,34 @@
                   >).
                 </td>
               </tr>
+              <tr>
+                <td>Akcja gotowości</td>
+                <td>
+                  [P/T] Link ma minimum 24 px wysokości i widoczny focus; nie jest tylko ikoną.
+                </td>
+              </tr>
+              <tr>
+                <td>Kolor</td>
+                <td>
+                  [R/T] Kropki są dodatkiem; etykiety tekstowe muszą wystarczyć bez rozróżniania
+                  barw.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
         <h3 id="C20-11">11. Źródła i pytania</h3>
         <p>
           Źródła bieżące: <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S24.jpg">S24</a>,
-          <a href="evidence/S37.jpg">S37</a>; wycinek <a href="evidence/E21.jpg">E21</a> pochodzi z
-          <a href="evidence/S23.jpg">S23</a>. Adnotacje <a href="#A01">A01</a>–<a href="#A06"
-            >A06</a
-          >
-          są pomocnicze; nie rozszerzają automatycznie wizualnej macierzy stanów.
+          <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S37.jpg">S37</a>; wycinek
+          <a href="evidence/E21.jpg">E21</a> pochodzi z <a href="evidence/S23.jpg">S23</a>.
+          Adnotacje <a href="#A01">A01</a>–<a href="#A06">A06</a> są pomocnicze; nie rozszerzają
+          automatycznie wizualnej macierzy stanów.
         </p>
         <p>
-          [R] Do rozważenia data na liście i jawny następny krok procesu. [?] Brak wizualnej listy
+          [R] Do potwierdzenia pozostaje pełny katalog stanów terminalnych na zrzutach oraz lista
           wielu długich rekordów na mobile.
         </p>
-      </article>
-      <article class="family" data-family="C21">
         <h2 id="C21">C21 · Etap, Match Score i badge</h2>
         <figure>
           <a href="evidence/E24.jpg"
@@ -7261,7 +7357,8 @@
         <h3 id="C21-1">1. Cel i wybór</h3>
         <p>
           [P] Nazywa etap i podaje syntetyczne dopasowanie. [R] Rozdziel stan procesu od obliczenia:
-          etap opisuje zdarzenie, score jest faktem demonstracyjnym.
+          etap opisuje zdarzenie, score jest faktem demonstracyjnym. Oba są neutralnymi elementami;
+          żółty oznacza wyłącznie niezakończoną akcję, nie etap ani wynik.
         </p>
         <h3 id="C21-2">2. Anatomia</h3>
         <div
@@ -7286,13 +7383,21 @@
               </tr>
               <tr>
                 <td>Powierzchnia</td>
-                <td>Zależna od rodzaju</td>
-                <td>Żółty przykład score; inna spokojna forma etapu.</td>
+                <td>Neutralna</td>
+                <td>
+                  <code>--gui-surface-muted</code> i cienki obrys <code>--gui-line</code>; bez
+                  pełnego tintu.
+                </td>
               </tr>
               <tr>
-                <td>Wartość</td>
-                <td>Dla score</td>
-                <td>Liczba i znak procentu.</td>
+                <td>Kropka</td>
+                <td>Stała</td>
+                <td>6 px; kolor etapu albo pasma score. Dodatek, nie jedyny nośnik znaczenia.</td>
+              </tr>
+              <tr>
+                <td>Badge akcji</td>
+                <td>Warunkowy</td>
+                <td>Żółty tylko dla „Do uzupełnienia” lub „Poproszono o feedback”.</td>
               </tr>
             </tbody>
           </table>
@@ -7316,24 +7421,27 @@
             <tbody>
               <tr>
                 <td>Rodzaj</td>
-                <td>Etap / score / ogólny badge</td>
+                <td>Etap / score / badge akcji</td>
                 <td>Różna treść i rola</td>
-                <td>[P] <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S38.jpg">S38</a>.</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S25.jpg">S25</a>.</td>
               </tr>
               <tr>
                 <td>Etap</td>
-                <td>Wysłana / W przeglądzie</td>
-                <td>Przed i po zmianie</td>
-                <td>[P] <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S39.jpg">S39</a>.</td>
+                <td>Wysłana / w procesie / zatrudnienie / odrzucenie / wycofanie</td>
+                <td>Etykieta + kropka; neutralna powierzchnia</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>; terminalne [T].</td>
               </tr>
               <tr>
                 <td>Score</td>
                 <td>Cztery pasma</td>
-                <td>&lt;40 czerwone, 40–59 pomarańczowe, 60–79 żółte, ≥80 zielone</td>
-                <td>
-                  [<a href="#A01">A01</a>,<a href="#A04">A04</a>]; wizualnie potwierdzone głównie
-                  72%.
-                </td>
+                <td>&lt;40 czerwone, 40–59 pomarańczowe, 60–79 żółte, &gt;=80 zielone</td>
+                <td><a href="#A01">[A01</a>,<a href="#A04">A04</a>]; kolor tylko w kropce.</td>
+              </tr>
+              <tr>
+                <td>Akcja</td>
+                <td>Brak / krok / feedback</td>
+                <td>Żółte wypełnienie i ciemniejsza etykieta</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S37.jpg">S37</a>.</td>
               </tr>
             </tbody>
           </table>
@@ -7367,7 +7475,7 @@
               <tr>
                 <td>Score</td>
                 <td>liczba [<a href="#A04">A04</a>]</td>
-                <td>72 w próbce</td>
+                <td>0–100</td>
                 <td>Wartość syntetyczna</td>
                 <td>Nie interaktywny i nie rozstrzyga zatrudnienia.</td>
               </tr>
@@ -7377,6 +7485,13 @@
                 <td>Czerwony/orange/yellow/green</td>
                 <td>Zależne od liczby</td>
                 <td>Nie ustawiaj niezależnie od wartości.</td>
+              </tr>
+              <tr>
+                <td>Akcja</td>
+                <td>boolean</td>
+                <td>Krok/feedback do uzupełnienia</td>
+                <td>Wynika z rekordu</td>
+                <td>Tylko ten stan dostaje żółte wypełnienie.</td>
               </tr>
             </tbody>
           </table>
@@ -7398,6 +7513,36 @@
             </thead>
             <tbody>
               <tr>
+                <td>--gui-surface-muted</td>
+                <td>#f2ede4</td>
+                <td>#f2ede4</td>
+              </tr>
+              <tr>
+                <td>--gui-line</td>
+                <td>#c5bdb1</td>
+                <td>#c5bdb1</td>
+              </tr>
+              <tr>
+                <td>--gui-text</td>
+                <td>var(--gui-neutral-10)</td>
+                <td>#171411</td>
+              </tr>
+              <tr>
+                <td>--gui-text-muted</td>
+                <td>#665a50</td>
+                <td>#665a50</td>
+              </tr>
+              <tr>
+                <td>--gui-success</td>
+                <td>#00906c</td>
+                <td>#00906c</td>
+              </tr>
+              <tr>
+                <td>--gui-error</td>
+                <td>#fc032d</td>
+                <td>#fc032d</td>
+              </tr>
+              <tr>
                 <td>--gui-match-red</td>
                 <td>#ff6b79</td>
                 <td>#ff6b79</td>
@@ -7418,16 +7563,21 @@
                 <td>#00c853</td>
               </tr>
               <tr>
-                <td>--gui-text</td>
-                <td>var(--gui-neutral-10)</td>
-                <td>#171411</td>
+                <td>--gui-color-1-transparent</td>
+                <td>#fbefbd</td>
+                <td>#fbefbd</td>
+              </tr>
+              <tr>
+                <td>--gui-brand</td>
+                <td>#71472e</td>
+                <td>#71472e</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          [P] Udokumentowany tryb: jasny. Brak źródła wizualnego dla dark/high contrast jako
-          osobnych wariantów. Konkretne użycie koloru zależy od części opisanych powyżej.
+          [P] Udokumentowany tryb: jasny. Pasma score i kolory terminalne są używane w kropkach; nie
+          wypełniają całego chipu. Konkretne użycie koloru zależy od części opisanych powyżej.
         </p>
         <h3 id="C21-6">6. Wymiary, odstępy i układ</h3>
         <div
@@ -7447,16 +7597,28 @@
             </thead>
             <tbody>
               <tr>
-                <td>Forma</td>
-                <td>Score</td>
-                <td>Dopasowana do etykiety, nie pełna karta</td>
+                <td>Etap</td>
+                <td>Chip</td>
+                <td>padding 3 px 12 px, kropka 6 px, gap 7 px</td>
                 <td>[P] <a href="evidence/E24.jpg">E24</a>.</td>
+              </tr>
+              <tr>
+                <td>Score</td>
+                <td>Chip</td>
+                <td>ten sam rytm co etap; liczba pozostaje tekstem</td>
+                <td>[P] <a href="evidence/E24.jpg">E24</a>.</td>
+              </tr>
+              <tr>
+                <td>Badge</td>
+                <td>Akcja</td>
+                <td>padding 4 px 9 px, radius 5 px</td>
+                <td>[P] <a href="evidence/S23.jpg">S23</a>.</td>
               </tr>
               <tr>
                 <td>Położenie</td>
                 <td>Rekord</td>
                 <td>Obok etapu albo w podsumowaniu</td>
-                <td>[P] <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S38.jpg">S38</a>.</td>
+                <td>[P] <a href="evidence/S25.jpg">S25</a>, <a href="evidence/S37.jpg">S37</a>.</td>
               </tr>
               <tr>
                 <td>Skrajna treść</td>
@@ -7467,21 +7629,17 @@
             </tbody>
           </table>
         </div>
-        <p>
-          [<a href="#A02">A02</a>] Próbka z <a href="evidence/S23.jpg">S23</a>, selektor roli
-          „score”: 136.02×26.8 CSS px; padding 3px 12px; gap normal; radius 8px. Nie jest to limit
-          wszystkich wariantów tej rodziny.
-        </p>
         <h3 id="C21-7">7. Typografia</h3>
         <p>
-          [P] Serif, czytelna etykieta tekstowa i wyższa waga score. Wspólne badge nie dziedziczą
-          automatycznie wszystkich wymiarów Match Score.
+          [P] Serif. Etap ma wagę 600, Match Score 13 px i wagę 400, badge akcji 12 px. Etykiety
+          tekstowe są pełne; kropka nie zastępuje nazwy etapu ani liczby.
         </p>
         <h3 id="C21-8">8. Zachowanie i treść</h3>
         <p>
-          [<a href="#A04">A04</a>] Kolor score wynika z pasma, etap z operacji domenowej. Zmiana
-          etapu może dopisać zdarzenie do historii <a href="#C24">C24</a>. [R] Nie przypisuj
-          moralnej lub prawnej oceny osobie na podstawie koloru.
+          [<a href="#A04">A04</a>] Kolor kropki score wynika z pasma, etap z operacji domenowej.
+          Zmiana etapu może dopisać zdarzenie do historii <a href="#C24">C24</a>. [R] Nie przypisuj
+          moralnej lub prawnej oceny osobie na podstawie koloru. Żółty badge pojawia się tylko
+          wtedy, gdy istnieje realna akcja do wykonania.
         </p>
         <p>
           [R/T] Zachowaj polskie znaki i pełne znaczenie etykiet; sprawdź dłuższy tekst oraz
@@ -7504,14 +7662,19 @@
             </thead>
             <tbody>
               <tr>
-                <td>Nazwa + procent</td>
-                <td>Sam zielony/czerwony znaczek</td>
-                <td>[R] Wynik musi być zrozumiały bez barwy.</td>
+                <td>Neutralnego chipu z kropką i tekstem</td>
+                <td>Pełnego żółtego lub zielonego wypełnienia</td>
+                <td>[R] Fakty nie konkurują z akcjami.</td>
               </tr>
               <tr>
-                <td>Wyjaśnij syntetyczność wyniku</td>
-                <td>Traktuj go jako wiarygodną selekcję AI</td>
-                <td>[R] Prototyp nie dowodzi jakości modelu.</td>
+                <td>Żółtego wyłącznie dla akcji do wykonania</td>
+                <td>Żółtego etapu, score lub komunikatu sukcesu</td>
+                <td>[R] Żółty ma jedno znaczenie.</td>
+              </tr>
+              <tr>
+                <td>Etykiety „Aplikacja wysłana” itd.</td>
+                <td>Koloru jako jedynego nośnika stanu</td>
+                <td>[R] Znaczenie pozostaje czytelne.</td>
               </tr>
             </tbody>
           </table>
@@ -7532,19 +7695,23 @@
             </thead>
             <tbody>
               <tr>
-                <td>Kolor</td>
+                <td>Etykieta</td>
+                <td>[R/T] Etap i score mają pełny tekst; kropka jest dekoracyjna.</td>
+              </tr>
+              <tr>
+                <td>Kontrast</td>
                 <td>
-                  [R/T] 1.4.1 A; każda wartość ma tekst. Kontrast wszystkich pasm wymaga osobnego
-                  sprawdzenia (<a href="#A11-C">A11-C</a>).
+                  [R/T] Kropki pasm i stanów są ciemniejsze od źródłowych tintów; nie polegaj tylko
+                  na barwie.
                 </td>
               </tr>
               <tr>
-                <td>Semantyka</td>
-                <td>
-                  [R/T] Bez roli button i bez focusu dla nieinteraktywnego score (<a href="#A11-N"
-                    >A11-N</a
-                  >).
-                </td>
+                <td>Status</td>
+                <td>[T] Ważny wynik bez przejęcia focusu ogłaszaj adekwatną live region/status.</td>
+              </tr>
+              <tr>
+                <td>Długi tekst</td>
+                <td>[T] Sprawdź zawijanie etapu i badge'a przy 320 px i powiększeniu.</td>
               </tr>
             </tbody>
           </table>
@@ -7552,17 +7719,14 @@
         <h3 id="C21-11">11. Źródła i pytania</h3>
         <p>
           Źródła bieżące: <a href="evidence/S23.jpg">S23</a>, <a href="evidence/S25.jpg">S25</a>,
-          <a href="evidence/S38.jpg">S38</a>, <a href="evidence/S39.jpg">S39</a>; wycinek
-          <a href="evidence/E24.jpg">E24</a> pochodzi z <a href="evidence/S25.jpg">S25</a>.
-          Adnotacje <a href="#A01">A01</a>–<a href="#A06">A06</a> są pomocnicze; nie rozszerzają
-          automatycznie wizualnej macierzy stanów.
+          <a href="evidence/S37.jpg">S37</a>; wycinek <a href="evidence/E24.jpg">E24</a> pochodzi z
+          <a href="evidence/S25.jpg">S25</a>. Starsze kadry historii etapu pozostają zapisem
+          poprzedniego wyglądu, nie bieżącym wzorcem koloru.
         </p>
         <p>
-          [?] Brak osobnej planszy czterech pasm i pełnego słownika etapów. [?] Nie ustalono
-          objaśnienia metody wyliczania wyniku w docelowym produkcie.
+          [R] Do potwierdzenia: pełny zestaw stanów terminalnych na zrzutach, skrajnie długie
+          etykiety i zachowanie przy powiększeniu.
         </p>
-      </article>
-      <article class="family" data-family="C22">
         <h2 id="C22">C22 · Arkusz rekordu i zakładki</h2>
         <figure>
           <a href="evidence/E23.jpg"
@@ -10395,8 +10559,8 @@
               <td>Finalizacja i publikacja</td>
               <td>
                 Użytkowniczka zleciła commit i publikację bieżącej iteracji na GitHubie. Wersja
-                pozostaje v1 do oceny; finalizacja oraz rozszerzony pakiet komponentów dla agenta to
-                odrębne kroki.
+                pozostaje v1.1 do oceny; finalizacja oraz rozszerzony pakiet komponentów dla agenta
+                to odrębne kroki.
               </td>
             </tr>
           </tbody>
@@ -11177,7 +11341,7 @@
       </p>
       <h2 id="review">Status i przegląd dokumentacji</h2>
       <p>
-        v1 do oceny. Raport opisuje aktualny wygląd oraz granice dowodów; nie zmienia kodu
+        v1.1 do oceny. Raport opisuje aktualny wygląd oraz granice dowodów; nie zmienia kodu
         aplikacji. Wszystkie 30 kart zawiera 11 obszarów. Linki do źródeł, tokeny i pliki podlegają
         kontroli spójności; wygląd dokumentu jest sprawdzany w Chrome na desktopie i mobile.
         Szczegóły wykonanej weryfikacji zapisane w README i

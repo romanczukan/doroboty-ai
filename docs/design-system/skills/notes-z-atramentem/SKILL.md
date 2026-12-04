@@ -12,7 +12,7 @@ Zastosuj zapisany kierunek portalu pracy IT: **ilustracyjna osobowość B + upor
 - **Zmieniaj styl, zachowuj treść.** Zmiana fontu, tła lub kompozycji nie upoważnia do przepisywania sloganów, opisów ani etykiet. Teksty w przykładach skilla nie zastępują tekstów produktu. Nowe copy dodawaj w zakresie wyraźnej prośby użytkownika, jak placeholder wyszukiwarki.
 - **IBM Plex Serif we wszystkich rolach:** nagłówki, akapity, stanowiska, liczby, warunki, nawigacja, etykiety i kontrolki. To zastępuje wcześniejszy podział Georgia / sans. Korzystaj z rzeczywistych odmian 400/500/600/700.
 - **Ciemniejsze tło to ciepły beż `#E8DDCE`.** Wyróżnia hero z wyszukiwaniem i uzgodnione obszary stron; karty, pola i nawigacja pozostają jasne. Nie jest to ciemny motyw ani zgoda na globalne przemalowanie każdej strony.
-- **Atramentowy kontur, brązowe nagłówki i żółte zaznaczenia.** Główne CTA ma atramentowe tło z jasnym tekstem, alternatywa — obrys. Bez odsuniętych plakatowych cieni. Ilustracja: jeden spójny szkicowy drwal i pojedyncze drobne motywy.
+- **Atramentowy kontur, brązowe nagłówki i oszczędny żółty.** Główne CTA ma atramentowe tło z jasnym tekstem, alternatywa — obrys. Żółty oznacza aktywną nawigację i niezakończoną akcję; etap i Match Score są neutralnymi faktami z małą kropką. Bez odsuniętych plakatowych cieni. Ilustracja: jeden spójny szkicowy drwal i pojedyncze drobne motywy.
 - **Wyszukiwarka ma rozpoznawalny cel, lupę i kontekstowy placeholder.** Zachowaj dotychczasową etykietę i nazwę dostępną; w aplikacjach widoczny label pozostaje nad polem. Ikona jest dekoracyjna, a zakres i sposób filtrowania pozostają zgodne z produktem.
 
 ## Właściwe materiały
@@ -26,7 +26,7 @@ Zastosuj zapisany kierunek portalu pracy IT: **ilustracyjna osobowość B + upor
 
 Kierunek marki oraz wybór IBM Plex Serif dla całego interfejsu wynikają z instrukcji użytkowniczki. Pozostałe wartości zapisują bieżącą iterację; nie przedstawiaj ich jako zamrożonego wydania. Późniejsze instrukcje użytkownika i uzgodnione tokeny projektu mają pierwszeństwo.
 
-Rozróżniaj istniejący wzorzec, rekomendację i nieprzetestowany stan. Obecna dokumentacja dla designerów jest v1 do oceny. Nie oznacza akceptacji wszystkich komponentów, publikacji na GitHubie ani polecenia tworzenia dodatkowego pakietu dla agenta. Kontynuuj zadanie zlecone przez użytkownika.
+Rozróżniaj istniejący wzorzec, rekomendację i nieprzetestowany stan. Obecna dokumentacja dla designerów jest v1.1 do oceny (aktualizacja C20/C21, 4.12.2026). Nie oznacza akceptacji wszystkich komponentów, publikacji na GitHubie ani polecenia tworzenia dodatkowego pakietu dla agenta. Kontynuuj zadanie zlecone przez użytkownika.
 
 ## Zasoby i integracja
 

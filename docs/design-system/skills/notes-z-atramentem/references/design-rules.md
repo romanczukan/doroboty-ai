@@ -11,14 +11,18 @@ Bieżąca iteracja po ustaleniach z 10 listopada 2026. Zapisuj osobno decyzje u�
 | Zacieniony papier      | `#E8DDCE` | Ciemniejsze hero i uzgodnione obszary stron |
 | Atrament               | `#171411` | Tekst, kontur i główna akcja                |
 | Brąz marki             | `#71472E` | Redakcyjne nagłówki i szkicowe akcenty      |
-| Żółty akcent           | `#F5CF49` | Aktywny wybór i mały wyróżnik               |
+| Żółty akcent           | `#F5CF49` | Aktywna nawigacja i niezakończona akcja     |
 | Tekst pomocniczy       | `#665A50` | Firma, daty, metadane                       |
 | Delikatna linia        | `#C5BDB1` | Separatory wewnętrzne                       |
 | Neutralna powierzchnia | `#F2EDE4` | Etykiety i pomocniczy fragment              |
 
 Utrzymuj jedną wartość zacienionego papieru. Hero może mieć alias do niej. W DoRoboty.ai zastosowano ją do hero ofert oraz metodologii, widoku „Dla firm” (obecnie wybór pracodawcy), aplikowania i obszarów konta: przeglądu, profilu, aplikacji, szczegółów, ustawień i strefy pracodawcy. Karty i nawigacja pozostają jasne. Pozostały papier strony nie został globalnie zastąpiony. W innych produktach dobierz zakres do zadania, zamiast kopiować nazwy tras.
 
-Główna akcja: atrament / jasny tekst. Alternatywa: jasna powierzchnia i obrys. Żółć łączy się z tekstem i programowym stanem wybrania. Status ma nazwę; nie zastępuj semantyki błędów i sukcesów paletą marki. Kontrast oceniaj dla rzeczywistej pary tekst/tło, także w hover, focus i błędzie; jasny separator nie jest zamiennikiem potrzebnego konturu pola.
+Główna akcja: atrament / jasny tekst. Alternatywa: jasna powierzchnia i obrys. Żółć ma dwa zadania: oznacza aktywną nawigację oraz niezakończoną akcję w aplikacji. Nie używaj jej jako ogólnego wyróżnika treści.
+
+Status i scoring są neutralne. Etap i Match Score mają powierzchnię `--gui-surface-muted`, cienki obrys `--gui-line` i 6 px kropkę. Etap przenosi znaczenie do kropki: neutralna/atramentowa dla stanu aktywnego, zielona dla zatrudnienia, ciemnoczerwona dla odrzucenia i wycofania. Match Score zachowuje pasmo wyłącznie w kropce, a liczba pozostaje czytelnym tekstem. Żółte wypełnienie `--gui-color-1-transparent` jest zarezerwowane dla badge'a niezakończonego kroku lub feedbacku („Do uzupełnienia”, „Poproszono o feedback”). Nie wypełniaj żółcią etapu, scoringu, komunikatu sukcesu ani panelu gotowości.
+
+Status ma nazwę; kropka jest dodatkiem, nie jedynym nośnikiem znaczenia. Nie zastępuj semantyki błędów i sukcesów paletą marki. Kontrast oceniaj dla rzeczywistej pary tekst/tło, także w hover, focus i błędzie; jasny separator nie jest zamiennikiem potrzebnego konturu pola.
 
 ## Typografia
 
@@ -64,9 +68,9 @@ Obecny model DoRoboty.ai pokazuje jedną etykietę funkcji, nie listę technolog
 
 ## Aplikacje i praca z rekordem
 
-Kandydat i rekruter mają odrębne zadania. Kandydat widzi rolę i firmę; rekruter osobę, rolę i kontekst. Etap ma etykietę tekstową. Match Score jest nieinteraktywną informacją z liczbą, nie przyciskiem ani samodzielną rekomendacją zatrudnienia.
+Kandydat i rekruter mają odrębne zadania. Kandydat widzi rolę i firmę; rekruter osobę, rolę i kontekst. Etap ma etykietę tekstową i neutralny badge z kropką. Match Score jest nieinteraktywną informacją z liczbą, nie przyciskiem ani samodzielną rekomendacją zatrudnienia.
 
-Obecna lista kandydata nie zawiera daty i następnego kroku. Detal ma datę, historię, podsumowanie i arkusz z zakładkami Odpowiedź/CV. Dodanie kolejnych pól jest osobną propozycją, nie wdrożonym standardem.
+Lista kandydata pokazuje etap, Match Score, panel kolejnych kroków lub feedbacku oraz — gdy brakuje gotowości — spokojny wiersz „Pomóż rekruterowi i określ swoją gotowość do pracy”. Na desktopie prawa kolumna jest oddzielona jedną pionową linią zaczynającą się pod scoringiem; panele nie mają własnych ramek ani wypełnień. Na mobile treść przechodzi w jedną kolumnę bez linii. Detal zachowuje kartę „Kolejne kroki” z pełnym obramowaniem, ale etap i score stosują ten sam neutralny język co lista. Data, historia i podsumowanie pozostają w detalu.
 
 Nie łącz różnych mechanizmów potwierdzenia: wycofanie aplikacji rozwija potwierdzenie inline w arkuszu; reset danych jest modalnym AlertDialog; mobilne filtry — Dialog; rozwinięta nawigacja konta — aside, nie modal. Dobierz semantykę i zarządzanie focusem do rzeczywistego mechanizmu.
 

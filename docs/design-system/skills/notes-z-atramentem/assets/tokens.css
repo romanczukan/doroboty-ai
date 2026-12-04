@@ -1,4 +1,4 @@
-/* Notes z atramentem — current iteration, 2026-11-10.
+/* Notes z atramentem — current iteration, 2026-12-04.
    Optional starting point: merge roles into the project's existing tokens.
    Keep one font registration when the project already bundles IBM Plex Serif. */
 @font-face {
@@ -40,6 +40,13 @@
   --ink-notes-muted: #665a50;
   --ink-notes-line: #c5bdb1;
   --ink-notes-tag: #f2ede4;
+  --ink-notes-action-fill: #fbefbd;
+  --ink-notes-success: #00906c;
+  --ink-notes-error: #fc032d;
+  --ink-notes-score-red: #ff6b79;
+  --ink-notes-score-orange: #ffb15c;
+  --ink-notes-score-yellow: #ffe45b;
+  --ink-notes-score-green: #00c853;
   --ink-notes-font-brand: "IBM Plex Serif", Georgia, "Times New Roman", serif;
   --ink-notes-font-editorial: var(--ink-notes-font-brand);
   --ink-notes-font-ui: var(--ink-notes-font-brand);

@@ -85,3 +85,21 @@ Executed with local Node 26.13.1 and the installed Chrome fallback:
   card-title hover, empty-rail coverage and mobile spacing) were addressed before the final run.
 - `FEATURES.md` was reviewed. This is a presentation-only change; routes, roles, copy, domain
   operations and stored data are unchanged.
+
+## Design-system sync — v1.1 (2026-12-04)
+
+Targeted refresh of the active design-system guidance; the remaining 28 component families stay as the 2026-11-10 v1 record.
+
+- Updated the local `notes-z-atramentem` skill: color rules, status/score anatomy, application-list rail, availability reminder, decisions log, visual-example descriptions and optional tokens.
+- Updated host contracts in `docs/design-system/HOST-COMPONENTS.md`, `RECORDS.md` (MatchScore) and `STATUS.md`.
+- Updated designer documentation C20 and C21 in `components.md` and `index.html`, including anatomy, variants, tokens, geometry, typography, behavior, do/don't, accessibility and sources.
+- Recaptured evidence S23, S24, S25, S37 and crops E21/E24 from the current application; refreshed manifest SHA-256 values, pixel dimensions and revision markers. The same captures refresh the skill's application examples.
+- Added a v1.1 note explaining that only C20/C21 were revalidated; older employer record screenshots remain historical color evidence.
+
+### Design-system validation
+
+- Link check: 1393 HTML references and all Markdown links/anchors resolve; no missing files or targets.
+- Local HTTP render: 1440/390/320 CSS px without horizontal overflow; search filters the index; updated images and tables render; Axe WCAG A/AA reports no violations.
+- `node docs/design-system/verify-kit.mjs`: all 67 historical reference files unchanged. Full `npm run design-system:check` stops at the historical agent-kit Node 24 guard under Node 26.13.1.
+- Application gate remains green: 71 unit tests, 50 Chromium journeys, formatting, lint, typecheck, packet and build.
+- Not revalidated: all 30 families, screen-reader behavior and every terminal-state screenshot.
