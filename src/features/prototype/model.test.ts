@@ -89,7 +89,6 @@ describe("coherent browser scenario", () => {
         applicationId: "application-anna",
         stage: "rejected",
         note: "",
-        publicComment: "Dziękujemy za udział.",
         closeReason: { kind: "process_unavailable", text: "" },
       },
       time,
@@ -102,7 +101,6 @@ describe("coherent browser scenario", () => {
     expect(applicationHistory(application, "candidate").at(-1)).toMatchObject({
       title: "Proces zakończony",
       details: "Powód zakończenia: Brak możliwości kontynuowania rekrutacji",
-      publicComment: "Dziękujemy za udział.",
     });
   });
   it("requires a trimmed custom text for the other rejection reason", () => {

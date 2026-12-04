@@ -7,7 +7,6 @@ import {
   nextStepSchema,
   nextStepInputSchema,
   nextStepUpdateSchema,
-  publicCommentSchema,
   sameNextStep,
   validateCompletionDate,
   type NextStep,
@@ -166,6 +165,39 @@ export type RejectionReason = z.infer<typeof rejectionReasonSchema>;
 export function rejectionReasonLabel(reason: RejectionReason) {
   return reason.kind === "other" ? `Inne: ${reason.text}` : rejectionReasonLabels[reason.kind];
 }
+export const feedbackMaxLength = 1000;
+export const feedbackMessageMaxLength = 300;
+const feedbackTextSchema = z
+  .string()
+  .trim()
+  .min(1, "Wpisz treść feedbacku.")
+  .max(feedbackMaxLength, `Feedback może mieć maksymalnie ${feedbackMaxLength} znaków.`);
+const feedbackMessageSchema = z
+  .string()
+  .trim()
+  .max(
+    feedbackMessageMaxLength,
+    `Wiadomość może mieć maksymalnie ${feedbackMessageMaxLength} znaków.`,
+  );
+export const feedbackSchema = z
+  .object({
+    requestedAt: z.iso.datetime().nullable().default(null),
+    requestMessage: feedbackMessageSchema.default(""),
+    providedAt: z.iso.datetime().nullable().default(null),
+    text: z.string().trim().max(feedbackMaxLength).default(""),
+  })
+  .superRefine((feedback, ctx) => {
+    const issue = (path: "requestMessage" | "providedAt" | "text", message: string) =>
+      ctx.addIssue({ code: "custom", path: [path], message });
+    if (feedback.providedAt !== null && !feedback.text) issue("text", "Wpisz treść feedbacku.");
+    if (feedback.providedAt === null && feedback.text)
+      issue("text", "Feedback bez daty wystawienia.");
+    if (feedback.requestedAt === null && feedback.requestMessage)
+      issue("requestMessage", "Wiadomość wymaga prośby o feedback.");
+    if (feedback.requestedAt && feedback.providedAt && feedback.providedAt < feedback.requestedAt)
+      issue("providedAt", "Feedback nie może być wystawiony przed prośbą.");
+  });
+export type Feedback = z.infer<typeof feedbackSchema>;
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -183,13 +215,13 @@ const applicationSchema = z.object({
   stage: z.enum(stages),
   nextStep: nextStepSchema.nullable().default(null),
   nextStepUpdates: z.array(nextStepUpdateSchema).max(300).default([]),
+  feedback: feedbackSchema.nullable().default(null),
   events: z
     .array(
       z.object({
         stage: z.enum(historyStages),
         at: z.iso.datetime(),
         note: text,
-        publicComment: publicCommentSchema.optional(),
         closeReason: rejectionReasonSchema.nullable().default(null),
       }),
     )
@@ -271,6 +303,17 @@ export const stateSchema = z
       for (const event of a.events)
         if (event.closeReason !== null && event.stage !== "rejected")
           problem("Invalid close reason");
+      if (a.feedback && a.stage !== "rejected") problem("Feedback requires a rejected application");
+      if (a.feedback?.requestedAt || a.feedback?.providedAt) {
+        const rejectedAt = a.events.find((event) => event.stage === "rejected")?.at;
+        if (!rejectedAt) problem("Feedback requires a rejection event");
+        else {
+          if (a.feedback.requestedAt && a.feedback.requestedAt < rejectedAt)
+            problem("Feedback request cannot precede rejection");
+          if (a.feedback.providedAt && a.feedback.providedAt < rejectedAt)
+            problem("Feedback cannot precede rejection");
+        }
+      }
       for (let i = 1; i < a.events.length; i++) {
         const before = a.events[i - 1];
         const after = a.events[i];
@@ -345,11 +388,13 @@ export type Action =
       applicationId: string;
       stage: Stage;
       note: string;
-      publicComment?: string;
       closeReason?: RejectionReason;
+      feedback?: string;
     }
   | { type: "next_step"; applicationId: string; step: NextStep; comment: string }
   | { type: "complete_step"; applicationId: string; completedOn: string }
+  | { type: "request_feedback"; applicationId: string; message: string }
+  | { type: "provide_feedback"; applicationId: string; text: string }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
   | { type: "company"; name: string; description: string };
@@ -384,6 +429,7 @@ export function initialState(): State {
     stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
+    feedback: null,
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "", closeReason: null }],
   });
   return stateSchema.parse(state);
@@ -510,6 +556,37 @@ export function transition(
       completedOn: action.completedOn,
     });
     application.nextStep = null;
+  } else if (action.type === "request_feedback") {
+    const p = candidate();
+    const application = s.applications.find(
+      (item) => item.id === action.applicationId && item.candidateId === p.id,
+    );
+    if (!application) return fail("Nie znaleziono aplikacji.");
+    if (application.stage !== "rejected")
+      fail("O feedback można poprosić tylko po odrzuceniu aplikacji.");
+    if (application.feedback?.providedAt) fail("Feedback został już wystawiony.");
+    if (application.feedback?.requestedAt) return s;
+    application.feedback = feedbackSchema.parse({
+      requestedAt: now,
+      requestMessage: action.message,
+      providedAt: null,
+      text: "",
+    });
+  } else if (action.type === "provide_feedback") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      return fail("Nie można wystawić feedbacku dla tej aplikacji.");
+    if (application.stage !== "rejected")
+      fail("Feedback można wystawić tylko po odrzuceniu aplikacji.");
+    if (application.feedback?.providedAt) fail("Feedback został już wystawiony.");
+    const text = feedbackTextSchema.parse(action.text);
+    application.feedback = feedbackSchema.parse({
+      requestedAt: application.feedback?.requestedAt ?? null,
+      requestMessage: application.feedback?.requestMessage ?? "",
+      providedAt: now,
+      text,
+    });
   } else if (action.type === "stage" || action.type === "withdraw") {
     const application = s.applications.find((x) => x.id === action.applicationId);
     if (!application) return fail("Nie znaleziono aplikacji.");
@@ -530,16 +607,24 @@ export function transition(
       action.type === "stage" && stage === "rejected"
         ? rejectionReasonSchema.parse(action.closeReason)
         : null;
+    const feedback =
+      action.type === "stage" && stage === "rejected" && action.feedback?.trim()
+        ? feedbackTextSchema.parse(action.feedback)
+        : "";
     application.stage = stage;
     application.events.push({
       stage,
       at: now,
       note: action.type === "stage" ? action.note : "",
-      ...(action.type === "stage"
-        ? { publicComment: publicCommentSchema.parse(action.publicComment ?? "") }
-        : {}),
       closeReason,
     });
+    if (feedback)
+      application.feedback = feedbackSchema.parse({
+        requestedAt: null,
+        requestMessage: "",
+        providedAt: now,
+        text: feedback,
+      });
     if (application.nextStep) {
       application.nextStepUpdates.push({
         at: now,

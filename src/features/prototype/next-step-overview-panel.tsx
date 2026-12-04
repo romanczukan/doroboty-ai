@@ -6,11 +6,18 @@ import type { Application } from "./model";
 import { formatCompletedOn, formatNextStepDate, nextStepLabel } from "./next-steps";
 import {
   nextStepOverview,
+  type PendingFeedback,
   type PendingNextStep,
   type ScheduledNextStep,
 } from "./next-step-overview";
 
 const COLLAPSED_LIMIT = 5;
+const feedbackDateFormat = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 
 function OverviewRow({
   application,
@@ -75,6 +82,32 @@ function EventRow({ item }: { item: ScheduledNextStep }) {
   );
 }
 
+function FeedbackRow({ item }: { item: PendingFeedback }) {
+  return (
+    <OverviewRow
+      application={item.application}
+      step="Feedback po odrzuceniu"
+      meta={
+        item.requestedAt ? (
+          <>
+            Prośba kandydata ·{" "}
+            <time dateTime={item.requestedAt}>
+              {feedbackDateFormat.format(new Date(item.requestedAt))}
+            </time>
+          </>
+        ) : (
+          <>
+            Odrzucono ·{" "}
+            <time dateTime={item.rejectedAt}>
+              {feedbackDateFormat.format(new Date(item.rejectedAt))}
+            </time>
+          </>
+        )
+      }
+    />
+  );
+}
+
 function OverviewList<T>({
   title,
   items,
@@ -121,8 +154,8 @@ function OverviewList<T>({
 }
 
 export function NextStepOverview({ applications }: { applications: Application[] }) {
-  const { pending, events } = nextStepOverview(applications);
-  if (!pending.length && !events.length) return null;
+  const { pending, events, feedback } = nextStepOverview(applications);
+  if (!pending.length && !events.length && !feedback.length) return null;
 
   return (
     <section className="next-step-overview" aria-label="Podsumowanie kolejnych kroków">
@@ -140,6 +173,13 @@ export function NextStepOverview({ applications }: { applications: Application[]
           empty="Brak zaplanowanych wydarzeń."
         >
           {(item) => <EventRow key={item.application.id} item={item} />}
+        </OverviewList>
+        <OverviewList
+          title="Feedback do wystawienia"
+          items={feedback}
+          empty="Brak odrzuconych aplikacji bez feedbacku."
+        >
+          {(item) => <FeedbackRow key={item.application.id} item={item} />}
         </OverviewList>
       </div>
     </section>

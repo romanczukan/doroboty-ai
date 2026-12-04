@@ -39,6 +39,7 @@ function seedState(): State {
     ["overview-job-data", "AI Data Analyst"],
     ["overview-job-platform", "AI Platform Engineer"],
     ["overview-job-support", "AI Support Specialist"],
+    ["overview-job-quality", "AI Quality Lead"],
   ] as const;
   for (const [id, title] of extraJobs) state.jobs.push({ ...productJob, id, slug: id, title });
 
@@ -208,6 +209,52 @@ function seedState(): State {
         ],
       },
     ),
+    application(
+      "overview-feedback-requested",
+      "candidate-marek",
+      "Marek Nowak",
+      "overview-job-quality",
+      "AI Quality Lead",
+      -40,
+      {
+        stage: "rejected",
+        feedback: {
+          requestedAt: iso(now, -2),
+          requestMessage: "Proszę o wskazówki.",
+          providedAt: null,
+          text: "",
+        },
+        events: [
+          { stage: "submitted", at: iso(now, -50), note: "", closeReason: null },
+          {
+            stage: "rejected",
+            at: iso(now, -5),
+            note: "",
+            closeReason: { kind: "candidate_rejected", text: "" },
+          },
+        ],
+      },
+    ),
+    application(
+      "overview-feedback-missing",
+      "candidate-anna",
+      "Anna Kowalska",
+      "overview-job-quality",
+      "AI Quality Lead",
+      -40,
+      {
+        stage: "rejected",
+        events: [
+          { stage: "submitted", at: iso(now, -50), note: "", closeReason: null },
+          {
+            stage: "rejected",
+            at: iso(now, -7),
+            note: "",
+            closeReason: { kind: "process_unavailable", text: "" },
+          },
+        ],
+      },
+    ),
   ];
   return state;
 }
@@ -259,6 +306,15 @@ test("recruiter sees pending actions and upcoming events above the candidate sea
   await expect(eventItems.nth(1)).toContainText("AI Data Analyst");
   await expect(eventItems.nth(1)).not.toContainText("Zaległe");
   await expect(eventItems.nth(2)).toContainText("Do ");
+
+  const feedback = overview.getByRole("region", { name: "Feedback do wystawienia", exact: true });
+  const feedbackItems = feedback.getByRole("listitem");
+  await expect(feedback.getByRole("heading", { name: "Feedback do wystawienia 2" })).toBeVisible();
+  await expect(feedbackItems).toHaveCount(2);
+  await expect(feedbackItems.nth(0)).toContainText("Marek Nowak");
+  await expect(feedbackItems.nth(0)).toContainText("Prośba kandydata");
+  await expect(feedbackItems.nth(1)).toContainText("Anna Kowalska");
+  await expect(feedbackItems.nth(1)).toContainText("Odrzucono");
 
   await expect(overview.getByText("AI Support Specialist")).toHaveCount(0);
   await eventItems.nth(1).getByRole("link").click();

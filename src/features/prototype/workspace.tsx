@@ -27,6 +27,7 @@ import { AvailabilityReminder } from "./availability-reminder";
 import { NextStepOverview } from "./next-step-overview-panel";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { FeedbackSummary } from "./rejection-feedback";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -509,6 +510,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   <div className="application-list-card-aside">
                     <MatchScore score={a.score} />
                     <NextStepSummary application={a} />
+                    {!employer && <FeedbackSummary application={a} />}
                     {!employer && a.stage === "submitted" && !a.availability && (
                       <AvailabilityReminder application={a} />
                     )}

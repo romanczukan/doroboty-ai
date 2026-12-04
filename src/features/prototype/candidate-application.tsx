@@ -9,6 +9,7 @@ import type { Application } from "./model";
 import { usePrototype } from "./store";
 import { applicationHistory } from "./application-history";
 import { NextStepCard } from "./next-step-card";
+import { CandidateFeedback } from "./rejection-feedback";
 
 export function CandidateApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
@@ -36,7 +37,12 @@ export function CandidateApplication({ application }: { application: Application
         companyName={company?.name ?? ""}
         audience="candidate"
         history={applicationHistory(application, "candidate")}
-        nextSteps={<NextStepCard key={application.id} application={application} />}
+        nextSteps={
+          <>
+            <NextStepCard key={application.id} application={application} />
+            <CandidateFeedback application={application} />
+          </>
+        }
         statusRef={statusRef}
         footer={
           terminal ? (
@@ -95,14 +101,16 @@ export function CandidateApplication({ application }: { application: Application
           )
         }
       >
-        <CandidateAvailability
-          key={application.id}
-          applicationId={application.id}
-          candidateId={application.candidateId}
-          availability={application.availability}
-          readOnly={application.stage === "withdrawn"}
-          focusOnMount={params.get("gotowosc") === "1"}
-        />
+        {application.stage !== "rejected" && (
+          <CandidateAvailability
+            key={application.id}
+            applicationId={application.id}
+            candidateId={application.candidateId}
+            availability={application.availability}
+            readOnly={application.stage === "withdrawn"}
+            focusOnMount={params.get("gotowosc") === "1"}
+          />
+        )}
       </ApplicationRecord>
       <p role="status" className="sr-only">
         {announcement}
