@@ -9,7 +9,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
+  feedbackMaxLength,
   rejectionReasonMaxLength,
   rejectionReasonOptions,
   rejectionReasonSchema,
@@ -26,13 +28,14 @@ export function EndProcessDialog({
   decision: "hired" | "rejected" | null;
   error?: string;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (reason: RejectionReason | null) => void;
+  onConfirm: (reason: RejectionReason | null, feedback: string) => void;
 }) {
   const id = useId();
   const firstReasonRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const [kind, setKind] = useState<RejectionReasonKind | "">("");
   const [text, setText] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [localError, setLocalError] = useState("");
   const rejected = decision === "rejected";
 
@@ -40,6 +43,7 @@ export function EndProcessDialog({
     if (decision) {
       setKind("");
       setText("");
+      setFeedback("");
       setLocalError("");
     }
   }, [decision]);
@@ -49,7 +53,7 @@ export function EndProcessDialog({
     if (!decision) return;
     setLocalError("");
     if (decision === "hired") {
-      onConfirm(null);
+      onConfirm(null, "");
       return;
     }
     if (!kind) {
@@ -61,7 +65,7 @@ export function EndProcessDialog({
       setLocalError(parsed.error.issues[0]?.message ?? "Sprawdź powód zakończenia.");
       return;
     }
-    onConfirm(parsed.data);
+    onConfirm(parsed.data, feedback.trim());
   }
 
   return (
@@ -120,6 +124,26 @@ export function EndProcessDialog({
                 Maksymalnie {rejectionReasonMaxLength} znaków. Pozostało:{" "}
                 {rejectionReasonMaxLength - text.length}.
               </p>
+            </div>
+          )}
+          {rejected && (
+            <div className="end-process-feedback">
+              <label htmlFor={`${id}-feedback`}>
+                Feedback dla kandydata <span className="record-caption">(opcjonalnie)</span>
+              </label>
+              <p className="record-caption" id={`${id}-feedback-hint`}>
+                Kandydat zobaczy go po zakończeniu procesu. Możesz też uzupełnić feedback później.
+              </p>
+              <Textarea
+                id={`${id}-feedback`}
+                aria-describedby={`${id}-feedback-hint`}
+                maxLength={feedbackMaxLength}
+                rows={4}
+                value={feedback}
+                onChange={(event) => setFeedback(event.target.value)}
+                placeholder="Co chcesz przekazać kandydatowi?"
+              />
+              <p className="record-caption">Pozostało: {feedbackMaxLength - feedback.length}</p>
             </div>
           )}
           {localError || error ? (

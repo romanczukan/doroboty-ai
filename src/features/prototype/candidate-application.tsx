@@ -9,6 +9,7 @@ import type { Application } from "./model";
 import { usePrototype } from "./store";
 import { applicationHistory } from "./application-history";
 import { NextStepCard } from "./next-step-card";
+import { CandidateFeedback } from "./rejection-feedback";
 
 export function CandidateApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
@@ -36,7 +37,12 @@ export function CandidateApplication({ application }: { application: Application
         companyName={company?.name ?? ""}
         audience="candidate"
         history={applicationHistory(application, "candidate")}
-        nextSteps={<NextStepCard key={application.id} application={application} />}
+        nextSteps={
+          <>
+            <NextStepCard key={application.id} application={application} />
+            <CandidateFeedback application={application} />
+          </>
+        }
         statusRef={statusRef}
         footer={
           terminal ? (

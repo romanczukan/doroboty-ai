@@ -333,9 +333,6 @@ test("completing a plan keeps the process in progress; feedback, technical evalu
   await expect(card(page)).toContainText("24 listopada 2026");
   await expect(card(page)).toContainText("14:00");
   await choose(page, "Karolina Wiśniewska", employerUrl);
-  await page
-    .getByLabel("Komentarz dla kandydata (opcjonalnie)", { exact: true })
-    .fill("Dziękujemy za udział w procesie.");
   await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
   const rejectDialog = page.getByRole("dialog", { name: "Zakończyć proces?" });
   await rejectDialog
@@ -350,7 +347,6 @@ test("completing a plan keeps the process in progress; feedback, technical evalu
   await expect(card(page).getByRole("button")).toHaveCount(0);
   await expect(card(page).locator(".next-step-warning")).toHaveCount(0);
   await choose(page, "Marek Nowak", candidateUrl);
-  await expect(card(page)).toContainText("Dziękujemy za udział w procesie.");
   await expect(page.locator(".process-timeline")).toContainText(
     "Powód zakończenia: Brak możliwości kontynuowania rekrutacji",
   );

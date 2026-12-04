@@ -1111,7 +1111,7 @@ code {
 }
 .next-step-overview-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .next-step-overview-list {
   min-width: 0;

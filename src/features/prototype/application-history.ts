@@ -20,7 +20,6 @@ export function applicationHistory(application: Application, audience: "employer
       ? `Powód zakończenia: ${rejectionReasonLabel(event.closeReason)}`
       : undefined,
     ...(audience === "employer" ? { note: event.note } : {}),
-    publicComment: event.publicComment,
   }));
   application.nextStepUpdates.forEach((update, index) => {
     if (update.reason === "completed" && update.completedOn && update.before) {
@@ -49,5 +48,19 @@ export function applicationHistory(application: Application, audience: "employer
       publicComment: update.comment,
     });
   });
+  if (application.feedback?.requestedAt)
+    items.push({
+      id: "feedback-request",
+      title: "Poproszono o feedback",
+      at: application.feedback.requestedAt,
+      details: application.feedback.requestMessage || undefined,
+    });
+  if (application.feedback?.providedAt)
+    items.push({
+      id: "feedback-provided",
+      title: "Feedback po odrzuceniu",
+      at: application.feedback.providedAt,
+      details: application.feedback.text || undefined,
+    });
   return items.sort((a, b) => a.at.localeCompare(b.at));
 }

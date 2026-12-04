@@ -143,12 +143,42 @@ describe("recruiter next-step overview", () => {
     expect(result.events.map((item) => item.overdue)).toEqual([true, true, false, false, false]);
   });
 
-  it("returns empty lists when only terminal processes exist", () => {
+  it("returns empty lists when only non-rejected terminal processes exist", () => {
     const applications = [
       terminal("withdrawn", makeApplication("withdrawn", "Wisia")),
       terminal("hired", makeApplication("hired", "Halina")),
     ];
 
-    expect(nextStepOverview(applications, now)).toEqual({ pending: [], events: [] });
+    expect(nextStepOverview(applications, now)).toEqual({ pending: [], events: [], feedback: [] });
+  });
+
+  it("lists rejected applications without feedback and prioritises candidate requests", () => {
+    const requested = terminal("rejected", makeApplication("requested", "Rysiek"));
+    requested.feedback = {
+      requestedAt: "2026-11-03T09:00:00.000Z",
+      requestMessage: "Proszę o wskazówki.",
+      providedAt: null,
+      text: "",
+    };
+    const notRequested = terminal("rejected", makeApplication("not-requested", "Ala"));
+    const provided = terminal("rejected", makeApplication("provided", "Ola"));
+    provided.feedback = {
+      requestedAt: null,
+      requestMessage: "",
+      providedAt: "2026-11-04T09:00:00.000Z",
+      text: "Dziękujemy za rozmowę.",
+    };
+
+    const result = nextStepOverview(
+      [notRequested, provided, requested, terminal("hired", makeApplication("hired", "Halina"))],
+      now,
+    );
+
+    expect(result.feedback.map((item) => item.application.id)).toEqual([
+      "requested",
+      "not-requested",
+    ]);
+    expect(result.feedback[0].requestedAt).toBe("2026-11-03T09:00:00.000Z");
+    expect(result.feedback[1].requestedAt).toBeNull();
   });
 });

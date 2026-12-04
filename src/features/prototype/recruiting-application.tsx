@@ -8,12 +8,12 @@ import { usePrototype } from "./store";
 import { applicationHistory } from "./application-history";
 import { NextStepCard } from "./next-step-card";
 import { EndProcessDialog } from "./end-process-dialog";
+import { EmployerFeedback } from "./rejection-feedback";
 
 export function RecruitingApplication({ application }: { application: Application }) {
   const { state, run, error, clearError } = usePrototype();
   const posthog = usePostHog();
   const [note, setNote] = useState("");
-  const [publicComment, setPublicComment] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [decision, setDecision] = useState<"hired" | "rejected" | null>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
@@ -28,7 +28,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
     }
   }, [application.stage]);
 
-  function confirmDecision(reason: RejectionReason | null) {
+  function confirmDecision(reason: RejectionReason | null, feedback: string) {
     if (!decision) return;
     if (
       run({
@@ -36,16 +36,16 @@ export function RecruitingApplication({ application }: { application: Applicatio
         applicationId: application.id,
         stage: decision,
         note,
-        publicComment,
-        ...(decision === "rejected" ? { closeReason: reason ?? undefined } : {}),
+        ...(decision === "rejected" ? { closeReason: reason ?? undefined, feedback } : {}),
       })
     ) {
       posthog.capture("application_stage_changed", {
         application_stage: decision,
         ...(decision === "rejected" && reason ? { close_reason: reason.kind } : {}),
       });
+      if (decision === "rejected" && feedback.trim())
+        posthog.capture("feedback_provided", { source: "rejection" });
       setNote("");
-      setPublicComment("");
       setAnnouncement(`Zapisano etap: ${stageLabels[decision]}.`);
       pendingFocus.current = true;
       setDecision(null);
@@ -60,11 +60,14 @@ export function RecruitingApplication({ application }: { application: Applicatio
         audience="employer"
         history={applicationHistory(application, "employer")}
         nextSteps={
-          <NextStepCard
-            key={`${application.id}-${application.stage}`}
-            application={application}
-            editable
-          />
+          <>
+            <NextStepCard
+              key={`${application.id}-${application.stage}`}
+              application={application}
+              editable
+            />
+            <EmployerFeedback application={application} />
+          </>
         }
         statusRef={statusRef}
         footer={
@@ -111,22 +114,6 @@ export function RecruitingApplication({ application }: { application: Applicatio
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="Co warto sprawdzić w rozmowie?"
-            />
-            <h3 className="stage-comment-heading">
-              <label htmlFor="stage-public-comment">Komentarz dla kandydata (opcjonalnie)</label>
-            </h3>
-            <p className="record-caption" id="stage-public-comment-hint">
-              Widoczny dla kandydata po zmianie etapu. Notatka rekrutacyjna powyżej pozostaje
-              prywatna.
-            </p>
-            <Textarea
-              id="stage-public-comment"
-              aria-describedby="stage-public-comment-hint"
-              maxLength={2000}
-              rows={3}
-              value={publicComment}
-              onChange={(event) => setPublicComment(event.target.value)}
-              placeholder="Co chcesz przekazać kandydatowi przy zmianie etapu?"
             />
           </>
         ) : null}

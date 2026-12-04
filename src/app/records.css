@@ -184,6 +184,20 @@
 .end-process-custom .record-caption {
   margin: 0;
 }
+.end-process-feedback {
+  display: grid;
+  gap: 8px;
+}
+.end-process-feedback label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.end-process-feedback .record-caption {
+  margin: 0;
+}
+.end-process-feedback textarea {
+  margin-top: 2px;
+}
 .end-process-form .error-message {
   margin: 0;
 }
@@ -721,8 +735,42 @@
 .next-step-announcement:not(:empty) {
   margin-top: 14px;
 }
-.stage-comment-heading {
-  margin-top: 24px;
+.rejection-feedback-meta {
+  margin-top: 12px;
+}
+.rejection-feedback-text,
+.rejection-feedback-request {
+  margin-top: 14px;
+  white-space: pre-wrap;
+}
+.rejection-feedback-request {
+  padding-left: 14px;
+  border-left: 2px solid var(--gui-color-1);
+}
+.rejection-feedback-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.rejection-feedback-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.rejection-feedback-form .record-caption {
+  margin: 0;
+}
+.rejection-feedback-form textarea {
+  margin-top: 2px;
+}
+.rejection-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+.rejection-feedback-actions [data-slot="button"] {
+  max-width: 100%;
+  white-space: normal;
 }
 @media (max-width: 950px) {
   .next-step-fields {

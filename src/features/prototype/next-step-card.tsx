@@ -101,10 +101,8 @@ export function NextStepCard({
     lastUpdate.before?.scheduledFor !== step?.scheduledFor
       ? lastUpdate.before
       : null;
-  const messages = [
-    ...application.events.map(({ at, publicComment }) => ({ at, comment: publicComment ?? "" })),
-    ...application.nextStepUpdates.map(({ at, comment: text }) => ({ at, comment: text })),
-  ]
+  const messages = application.nextStepUpdates
+    .map(({ at, comment }) => ({ at, comment }))
     .filter((message) => message.comment)
     .sort((a, b) => a.at.localeCompare(b.at));
   const message = messages.at(-1);

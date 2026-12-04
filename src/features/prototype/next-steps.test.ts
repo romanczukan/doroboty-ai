@@ -31,7 +31,7 @@ function plan(state: State, step: NextStep, comment = "") {
     now,
   );
 }
-function stage(state: State, value: Stage, publicComment = "") {
+function stage(state: State, value: Stage) {
   return transition(
     state,
     {
@@ -39,7 +39,6 @@ function stage(state: State, value: Stage, publicComment = "") {
       applicationId: "application-example",
       stage: value,
       note: "Private employer note",
-      publicComment,
       ...(value === "rejected"
         ? { closeReason: { kind: "candidate_rejected" as const, text: "" } }
         : {}),
@@ -183,14 +182,10 @@ describe("next step planning and public history", () => {
     const hired = stage(completed, "hired");
     expect(applicationStatus(hired.applications[0])).toBe("hired");
   });
-  it("projects public stage comments while excluding every private recruiting note", () => {
-    const state = stage(
-      plan(employer(), meeting, "Zapraszamy."),
-      "rejected",
-      "Przeglądamy aplikację.",
-    );
+  it("excludes every private recruiting note from the candidate history", () => {
+    const state = stage(plan(employer(), meeting, "Zapraszamy."), "rejected");
     const candidate = applicationHistory(state.applications[0], "candidate");
-    expect(candidate.some((item) => item.publicComment === "Przeglądamy aplikację.")).toBe(true);
+    expect(candidate.some((item) => item.publicComment === "Zapraszamy.")).toBe(true);
     expect(JSON.stringify(candidate)).not.toContain("Private employer note");
     expect(
       applicationHistory(state.applications[0], "employer").some(
@@ -349,7 +344,7 @@ describe("next step planning and public history", () => {
         state = transition(state, { type: "select_person", id: "candidate-marek" });
         state = transition(state, { type: "withdraw", applicationId: "application-example" }, now);
       } else {
-        state = stage(state, end, "Dziękujemy za udział.");
+        state = stage(state, end);
       }
       expect(state.applications[0].nextStep).toBeNull();
       expect(state.applications[0].nextStepUpdates.at(-1)?.reason).toBe("closed");
@@ -384,7 +379,6 @@ describe("next step planning and public history", () => {
       nextStepSchema.safeParse({ kind: "interview", scheduledFor: "2026-11-17" }).success,
     ).toBe(false);
     expect(() => plan(employer(), meeting, "x".repeat(2001))).toThrow();
-    expect(() => stage(employer(), "rejected", "x".repeat(2001))).toThrow();
     const expired: NextStep = { kind: "feedback", scheduledFor: "2026-11-03" };
     const result = plan(employer(), expired);
     expect(parseState(serializeState(result)).applications[0].nextStep).toEqual(expired);
