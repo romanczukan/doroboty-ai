@@ -131,6 +131,57 @@
   gap: 12px;
   margin-top: 14px;
 }
+.end-process-form {
+  display: grid;
+  gap: 18px;
+}
+.end-process-options {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.end-process-options legend {
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.end-process-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-s);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.end-process-option:has(input:checked) {
+  border-color: var(--gui-text);
+  background: var(--gui-color-1-transparent);
+}
+.end-process-option input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 2px 0 0;
+  accent-color: var(--gui-text);
+}
+.end-process-custom {
+  display: grid;
+  gap: 8px;
+}
+.end-process-custom label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.end-process-custom .record-caption {
+  margin: 0;
+}
+.end-process-form .error-message {
+  margin: 0;
+}
 .record-actions [data-slot="button"] {
   max-width: 100%;
   white-space: normal;

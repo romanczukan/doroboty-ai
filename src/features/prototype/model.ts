@@ -126,6 +126,46 @@ export const nextStages: Record<Stage, Stage[]> = {
   withdrawn: [],
   hired: [],
 };
+export const rejectionReasonKinds = ["candidate_rejected", "process_unavailable", "other"] as const;
+export type RejectionReasonKind = (typeof rejectionReasonKinds)[number];
+export const rejectionReasonMaxLength = 50;
+export const rejectionReasonLabels: Record<RejectionReasonKind, string> = {
+  candidate_rejected: "Kandydatura odrzucona",
+  process_unavailable: "Brak możliwości kontynuowania rekrutacji",
+  other: "Inne",
+};
+export const rejectionReasonOptions = rejectionReasonKinds.map((kind) => ({
+  value: kind,
+  label: rejectionReasonLabels[kind],
+}));
+export const rejectionReasonSchema = z
+  .object({
+    kind: z.enum(rejectionReasonKinds),
+    text: z
+      .string()
+      .trim()
+      .max(
+        rejectionReasonMaxLength,
+        `Powód może mieć maksymalnie ${rejectionReasonMaxLength} znaków.`,
+      )
+      .default(""),
+  })
+  .superRefine((reason, ctx) => {
+    if (reason.kind === "other" && !reason.text)
+      ctx.addIssue({
+        code: "custom",
+        path: ["text"],
+        message: "Wpisz własny powód zakończenia.",
+      });
+  })
+  .transform((reason) => ({
+    ...reason,
+    text: reason.kind === "other" ? reason.text : "",
+  }));
+export type RejectionReason = z.infer<typeof rejectionReasonSchema>;
+export function rejectionReasonLabel(reason: RejectionReason) {
+  return reason.kind === "other" ? `Inne: ${reason.text}` : rejectionReasonLabels[reason.kind];
+}
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -150,6 +190,7 @@ const applicationSchema = z.object({
         at: z.iso.datetime(),
         note: text,
         publicComment: publicCommentSchema.optional(),
+        closeReason: rejectionReasonSchema.nullable().default(null),
       }),
     )
     .min(1)
@@ -227,6 +268,9 @@ export const stateSchema = z
         previousAt = update.at;
       }
       if (!sameNextStep(a.nextStep, previousStep)) problem("Next step differs from history");
+      for (const event of a.events)
+        if (event.closeReason !== null && event.stage !== "rejected")
+          problem("Invalid close reason");
       for (let i = 1; i < a.events.length; i++) {
         const before = a.events[i - 1];
         const after = a.events[i];
@@ -296,7 +340,14 @@ export type Action =
       answer: string;
       consent: boolean;
     }
-  | { type: "stage"; applicationId: string; stage: Stage; note: string; publicComment?: string }
+  | {
+      type: "stage";
+      applicationId: string;
+      stage: Stage;
+      note: string;
+      publicComment?: string;
+      closeReason?: RejectionReason;
+    }
   | { type: "next_step"; applicationId: string; step: NextStep; comment: string }
   | { type: "complete_step"; applicationId: string; completedOn: string }
   | { type: "withdraw"; applicationId: string }
@@ -333,7 +384,7 @@ export function initialState(): State {
     stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
-    events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
+    events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "", closeReason: null }],
   });
   return stateSchema.parse(state);
 }
@@ -475,6 +526,10 @@ export function transition(
       if (application.companyId !== p.companyId || !nextStages[application.stage].includes(stage))
         fail("Ta zmiana etapu nie jest dostępna.");
     }
+    const closeReason =
+      action.type === "stage" && stage === "rejected"
+        ? rejectionReasonSchema.parse(action.closeReason)
+        : null;
     application.stage = stage;
     application.events.push({
       stage,
@@ -483,6 +538,7 @@ export function transition(
       ...(action.type === "stage"
         ? { publicComment: publicCommentSchema.parse(action.publicComment ?? "") }
         : {}),
+      closeReason,
     });
     if (application.nextStep) {
       application.nextStepUpdates.push({

@@ -312,13 +312,73 @@ test("completing a plan keeps the process in progress; feedback, technical evalu
     .getByLabel("Komentarz dla kandydata (opcjonalnie)", { exact: true })
     .fill("Dziękujemy za udział w procesie.");
   await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
+  const rejectDialog = page.getByRole("dialog", { name: "Zakończyć proces?" });
+  await rejectDialog
+    .getByRole("radio", { name: "Brak możliwości kontynuowania rekrutacji" })
+    .check();
+  await rejectDialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
   await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
   await expect(card(page)).toContainText("Brak kolejnych działań");
+  await expect(card(page)).toContainText(
+    "Powód zakończenia: Brak możliwości kontynuowania rekrutacji",
+  );
   await expect(card(page).getByRole("button")).toHaveCount(0);
   await expect(card(page).locator(".next-step-warning")).toHaveCount(0);
   await choose(page, "Marek Nowak", candidateUrl);
   await expect(card(page)).toContainText("Dziękujemy za udział w procesie.");
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Brak możliwości kontynuowania rekrutacji",
+  );
   await expect(card(page)).not.toContainText("24 listopada 2026");
+});
+
+test("ending the process requires confirmation and a visible reason", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  const trigger = page.getByRole("button", { name: "Proces zakończony", exact: true });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Zakończyć proces?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: "Kandydatura odrzucona" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Wybierz powód zakończenia.");
+  await dialog.getByRole("radio", { name: "Inne" }).check();
+  const customReason = dialog.getByLabel("Własny powód", { exact: true });
+  await expect(customReason).toHaveAttribute("maxlength", "50");
+  await page.screenshot({
+    path: "artifacts/end-process/reason-dialog-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.screenshot({
+    path: "artifacts/end-process/reason-dialog-mobile.png",
+  });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await dialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Wpisz własny powód zakończenia.");
+  await dialog.getByRole("button", { name: "Anuluj", exact: true }).click();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const reopened = page.getByRole("dialog", { name: "Zakończyć proces?" });
+  await reopened.getByRole("radio", { name: "Inne" }).check();
+  await reopened.getByLabel("Własny powód", { exact: true }).fill("Zamknięcie budżetu");
+  await reopened.getByRole("button", { name: "Zakończ proces", exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(page.locator(".record-stage")).toBeFocused();
+  await expect(card(page)).toContainText("Powód zakończenia: Inne: Zamknięcie budżetu");
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Inne: Zamknięcie budżetu",
+  );
+  await page.reload();
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Inne: Zamknięcie budżetu",
+  );
+  await choose(page, "Marek Nowak", candidateUrl);
+  await expect(card(page)).toContainText("Powód zakończenia: Inne: Zamknięcie budżetu");
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Inne: Zamknięcie budżetu",
+  );
 });
 
 test("planning supports keyboard, cancellation, validation, long comments and narrow screens", async ({

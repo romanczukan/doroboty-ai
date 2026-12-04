@@ -152,6 +152,9 @@ test("published job → saved offer/draft → submitted application → employer
     .getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")
     .fill("Notatka pracodawcy — tylko panel firmy.");
   await page.getByRole("button", { name: "Zatrudnienie", exact: true }).click();
+  const hireDialog = page.getByRole("dialog", { name: "Potwierdzić zatrudnienie?" });
+  await expect(hireDialog).toBeVisible();
+  await hireDialog.getByRole("button", { name: "Potwierdź zatrudnienie" }).click();
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
@@ -740,10 +743,17 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await expect(preview).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
+  const rejectDialog = page.getByRole("dialog", { name: "Zakończyć proces?" });
+  await expect(rejectDialog).toBeVisible();
+  await rejectDialog.getByRole("radio", { name: "Kandydatura odrzucona" }).check();
+  await rejectDialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
   await expect(page.locator(".record-stage")).toBeFocused();
   await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
   await expect(note).toHaveCount(0);
   await expect(page.locator(".process-timeline")).toContainText(text);
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Kandydatura odrzucona",
+  );
   await page.reload();
   await expect(page.locator(".process-timeline")).toContainText(text);
   await expect(page.locator(".record-actions")).toHaveCount(0);
@@ -919,6 +929,7 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
     stage: "reviewed",
     at: "2026-11-02T10:00:00.000Z",
     note: "Notatka wyłącznie dla pracodawcy.",
+    closeReason: null,
   });
   record.sourceNotes = "Dawna prywatna notatka źródłowa.";
   record.generatedAnswer = "Dawna propozycja, która nie jest zatwierdzoną odpowiedzią.";
@@ -994,8 +1005,8 @@ test("employer candidate list ranks withdrawn applications last and highlights t
     nextStep: null,
     nextStepUpdates: [],
     events: [
-      { stage: "submitted" as const, at: base.events[0].at, note: "" },
-      { stage: "withdrawn" as const, at: "2026-11-03T09:00:00.000Z", note: "" },
+      { stage: "submitted" as const, at: base.events[0].at, note: "", closeReason: null },
+      { stage: "withdrawn" as const, at: "2026-11-03T09:00:00.000Z", note: "", closeReason: null },
     ],
   });
   state.applications = [

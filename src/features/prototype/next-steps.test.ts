@@ -40,6 +40,9 @@ function stage(state: State, value: Stage, publicComment = "") {
       stage: value,
       note: "Private employer note",
       publicComment,
+      ...(value === "rejected"
+        ? { closeReason: { kind: "candidate_rejected" as const, text: "" } }
+        : {}),
     },
     now,
   );
