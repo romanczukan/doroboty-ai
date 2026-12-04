@@ -997,6 +997,18 @@ code {
   box-shadow: var(--gui-edge-shadow);
   padding: var(--gui-space-l);
 }
+/* Overview metrics are destinations; the whole card is one link target. */
+.overview-metric {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 140ms ease;
+  --control-hover-bg: color-mix(in srgb, var(--gui-surface-muted) 55%, var(--gui-surface));
+}
+.overview-metric:hover p {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .application-list-card {
   position: relative;
   transition: background-color 140ms ease;

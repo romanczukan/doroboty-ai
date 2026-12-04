@@ -116,28 +116,37 @@ export function WorkspaceHome() {
   const applications = state.applications.filter((a) =>
     candidate ? a.candidateId === person.id : a.companyId === person.companyId,
   );
+  const inProgress = applications.filter(
+    (x) => !["rejected", "withdrawn", "hired"].includes(x.stage),
+  ).length;
+  const overviewCards = [
+    {
+      label: "Aplikacje",
+      value: applications.length,
+      to: candidate ? "/app/aplikacje" : "/app/kandydaci",
+    },
+    {
+      label: candidate ? "Zapisane oferty" : "Twoje oferty",
+      value: candidate
+        ? state.saved.filter((x) => x.candidateId === person.id).length
+        : state.jobs.filter((x) => x.companyId === person.companyId).length,
+      to: candidate ? "/app/zapisane" : "/app/oferty",
+    },
+    {
+      label: "W trakcie procesu",
+      value: inProgress,
+      to: candidate ? "/app/aplikacje" : "/app/kandydaci",
+    },
+  ];
   return (
     <>
       <PageTitle>Witaj, {person.name.split(" ")[0]}</PageTitle>
       <div className="grid gap-5 sm:grid-cols-3">
-        {[
-          ["Aplikacje", applications.length],
-          [
-            candidate ? "Zapisane oferty" : "Twoje oferty",
-            candidate
-              ? state.saved.filter((x) => x.candidateId === person.id).length
-              : state.jobs.filter((x) => x.companyId === person.companyId).length,
-          ],
-          [
-            "W trakcie procesu",
-            applications.filter((x) => !["rejected", "withdrawn", "hired"].includes(x.stage))
-              .length,
-          ],
-        ].map(([label, value]) => (
-          <div className="prototype-panel" key={label}>
+        {overviewCards.map(({ label, value, to }) => (
+          <Link className="prototype-panel overview-metric" key={label} to={to}>
             <p className="text-muted-foreground">{label}</p>
             <strong className="mt-3 block text-3xl">{value}</strong>
-          </div>
+          </Link>
         ))}
       </div>
       <div className="mt-8 flex flex-wrap gap-3">

@@ -19,6 +19,43 @@ async function application(page: Page) {
   await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
 }
 
+test("overview metric cards open the matching role tabs", async ({ page }) => {
+  await choose(page, "Anna Kowalska");
+  const candidateCards = [
+    { name: /^Aplikacje /, href: "#/app/aplikacje", tab: "Moje aplikacje" },
+    { name: /^Zapisane oferty /, href: "#/app/zapisane", tab: "Zapisane oferty" },
+    { name: /^W trakcie procesu /, href: "#/app/aplikacje", tab: "Moje aplikacje" },
+  ];
+  for (const card of candidateCards) {
+    await page.goto("/#/app");
+    const link = page.getByRole("link", { name: card.name });
+    await expect(link).toHaveAttribute("href", card.href);
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${card.href}$`));
+    await expect(page.getByRole("link", { name: card.tab, exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }
+
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app");
+  await expect(page.getByRole("link", { name: /^Aplikacje / })).toHaveAttribute(
+    "href",
+    "#/app/kandydaci",
+  );
+  await expect(page.getByRole("link", { name: /^Twoje oferty / })).toHaveAttribute(
+    "href",
+    "#/app/oferty",
+  );
+  await expect(page.getByRole("link", { name: /^W trakcie procesu / })).toHaveAttribute(
+    "href",
+    "#/app/kandydaci",
+  );
+});
+
 for (const [name, filename] of [
   ["Anna Kowalska", "anna-kowalska-cv-v1.pdf"],
   ["Marek Nowak", "marek-nowak-cv-v1.pdf"],
