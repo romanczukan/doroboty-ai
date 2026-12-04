@@ -484,7 +484,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                 <div className="application-list-card-layout">
                   <div className="application-list-card-main">
                     <Link
-                      className="text-xl font-semibold text-[var(--gui-link)]"
+                      className="application-list-card-link text-xl font-semibold text-[var(--gui-link)]"
                       to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
                     >
                       {employer ? a.candidateName : a.jobTitle}

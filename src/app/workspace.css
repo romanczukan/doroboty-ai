@@ -997,6 +997,27 @@ code {
   box-shadow: var(--gui-edge-shadow);
   padding: var(--gui-space-l);
 }
+.application-list-card {
+  position: relative;
+  transition: background-color 140ms ease;
+}
+.application-list-card:hover {
+  background: var(--gui-surface-muted);
+}
+.application-list-card:has(.application-list-card-link:focus-visible) {
+  outline: 3px solid var(--gui-focus);
+  outline-offset: 4px;
+}
+.application-list-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.application-list-card-link:focus-visible {
+  outline: none;
+}
 .application-list-card-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr);

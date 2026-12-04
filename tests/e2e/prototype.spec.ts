@@ -201,6 +201,35 @@ test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Edytuj", exact: true })).toHaveCount(0);
   await expect(page.getByText("Nie podano", { exact: true })).toBeVisible();
 });
+test("entire application card opens details for candidates and employers", async ({ page }) => {
+  await choose(page, "Marek Nowak");
+  await page.goto("/#/app/aplikacje");
+  const candidateCard = page
+    .locator(".application-list-card")
+    .filter({ hasText: "AI Product Manager" });
+  const candidateBox = await candidateCard.boundingBox();
+  expect(candidateBox).not.toBeNull();
+  await page.mouse.click(
+    candidateBox!.x + candidateBox!.width - 30,
+    candidateBox!.y + candidateBox!.height - 30,
+  );
+  await expect(page).toHaveURL(/\/app\/aplikacje\/application-example$/);
+  await expect(
+    page.getByRole("heading", { name: "AI Product Manager", exact: true }),
+  ).toBeVisible();
+
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app/kandydaci");
+  const employerCard = page.locator(".application-list-card").filter({ hasText: "Marek Nowak" });
+  const employerBox = await employerCard.boundingBox();
+  expect(employerBox).not.toBeNull();
+  await page.mouse.click(
+    employerBox!.x + employerBox!.width - 30,
+    employerBox!.y + employerBox!.height - 30,
+  );
+  await expect(page).toHaveURL(/\/app\/kandydaci\/application-example$/);
+  await expect(page.getByRole("heading", { name: "Marek Nowak", exact: true })).toBeVisible();
+});
 test("profile changes do not rewrite a submitted application snapshot", async ({ page }) => {
   await application(page);
   await page.goto("/#/app/profil");
