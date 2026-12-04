@@ -773,6 +773,7 @@ test("Notes homepage surfaces and marketplace actions share the host foundation"
   page,
 }) => {
   await page.goto("/#/");
+  await expect(page.locator(".home-intro")).toHaveCSS("background-color", "rgb(232, 221, 206)");
   const cards = page.locator("main article.prototype-panel");
   await expect(cards).toHaveCount(3);
   for (const card of await cards.all()) {
