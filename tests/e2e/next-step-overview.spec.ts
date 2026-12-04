@@ -57,7 +57,7 @@ function seedState(): State {
     candidateName,
     jobId,
     jobTitle,
-    stage: "reviewed",
+    stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
     events: [

@@ -4,7 +4,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
-import { stageLabels, type Application } from "./model";
+import { applicationStatus, applicationStatusLabels, type Application } from "./model";
 import type { ApplicationHistoryItem } from "./application-history";
 
 const dateFormat = new Intl.DateTimeFormat("pl-PL", {
@@ -29,6 +29,8 @@ export function ApplicationRecord({
     | "candidateName"
     | "jobTitle"
     | "stage"
+    | "events"
+    | "nextStepUpdates"
     | "answer"
     | "cv"
     | "score"
@@ -46,6 +48,7 @@ export function ApplicationRecord({
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
   const context = candidate ? application.candidateName : application.jobTitle;
+  const status = applicationStatus(application);
   const submitted = history[0];
   return (
     <article className="recruiting-record">
@@ -62,13 +65,8 @@ export function ApplicationRecord({
           <span>
             {context} · {companyName}
           </span>
-          <span
-            className="record-stage"
-            data-stage={application.stage}
-            tabIndex={-1}
-            ref={statusRef}
-          >
-            {stageLabels[application.stage]}
+          <span className="record-stage" data-stage={status} tabIndex={-1} ref={statusRef}>
+            {applicationStatusLabels[status]}
           </span>
           <MatchScore score={application.score} />
           {submitted && (

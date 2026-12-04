@@ -1,15 +1,31 @@
-import { initialState, stateSchema, type State } from "./model";
+import { initialState, isLegacyStage, stateSchema, type State } from "./model";
 export const STORAGE_KEY = "doroboty.prototype.v1";
 export const MAX_IMPORT_BYTES = 2_000_000;
 export interface StoragePort {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
+/** Old saves moved through intermediate stages; keep their history but reset the current stage. */
+function migrateIntermediateStages(value: unknown) {
+  if (!value || typeof value !== "object") return value;
+  const state = value as { applications?: unknown };
+  if (!Array.isArray(state.applications)) return value;
+  return {
+    ...state,
+    applications: state.applications.map((application) => {
+      if (!application || typeof application !== "object") return application;
+      const stage = (application as { stage?: unknown }).stage;
+      return typeof stage === "string" && isLegacyStage(stage)
+        ? { ...application, stage: "submitted" }
+        : application;
+    }),
+  };
+}
 export function parseState(raw: string): State {
   if (new TextEncoder().encode(raw).length > MAX_IMPORT_BYTES)
     throw new Error("Plik jest za duży (maksymalnie 2 MB).");
   try {
-    return stateSchema.parse(JSON.parse(raw));
+    return stateSchema.parse(migrateIntermediateStages(JSON.parse(raw)));
   } catch {
     throw new Error(
       "Nieprawidłowy plik lub nieobsługiwana wersja danych. Dotychczasowy stan pozostaje bez zmian.",

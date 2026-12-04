@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import { initialState, nextStages, stages, transition, stateSchema, type State } from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -52,35 +52,30 @@ describe("coherent browser scenario", () => {
     expect(app.sourceNotes).toBe("Original notes");
     expect(app.generatedAnswer).toBe("Generated copy");
   });
-  it("supports employer review through conversation and continuation without skipping stages", () => {
+  it("moves from submission straight to a terminal decision", () => {
+    expect(stages).toEqual(["submitted", "rejected", "withdrawn", "hired"]);
+    expect(nextStages.submitted).toEqual(["hired", "rejected"]);
     let s = as(submitted(), "employer-brightlabs");
     expect(() =>
       transition(
         s,
-        { type: "stage", applicationId: "application-anna", stage: "continued", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "submitted", note: "" },
         time,
       ),
     ).toThrow();
-    for (const stage of [
-      "reviewed",
-      "interview_invited",
-      "first_conversation_held",
-      "continued",
-      "hired",
-    ] as const)
-      s = transition(
-        s,
-        { type: "stage", applicationId: "application-anna", stage, note: "Employer note" },
-        time,
-      );
+    s = transition(
+      s,
+      { type: "stage", applicationId: "application-anna", stage: "hired", note: "Employer note" },
+      time,
+    );
     expect(s.applications.at(-1)?.stage).toBe("hired");
-    expect(s.applications.at(-1)?.events).toHaveLength(6);
+    expect(s.applications.at(-1)?.events).toHaveLength(2);
   });
   it("rejects another employer’s stage writes and another candidate’s withdrawal", () => {
     expect(() =>
       transition(
         as(submitted(), "employer-northstar"),
-        { type: "stage", applicationId: "application-anna", stage: "reviewed", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "hired", note: "" },
         time,
       ),
     ).toThrow();
@@ -98,7 +93,7 @@ describe("coherent browser scenario", () => {
     expect(() =>
       transition(
         as(s, "employer-brightlabs"),
-        { type: "stage", applicationId: "application-anna", stage: "reviewed", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "hired", note: "" },
         time,
       ),
     ).toThrow();
@@ -118,7 +113,12 @@ describe("coherent browser scenario", () => {
     s.applications.push({ ...s.applications.at(-1)!, id: "another-id" });
     expect(stateSchema.safeParse(s).success).toBe(false);
     const broken = submitted();
-    broken.applications.at(-1)!.events.push({ stage: "hired", at: time, note: "" });
+    broken.applications
+      .at(-1)!
+      .events.push(
+        { stage: "hired", at: time, note: "" },
+        { stage: "rejected", at: time, note: "" },
+      );
     broken.applications.at(-1)!.stage = "hired";
     expect(stateSchema.safeParse(broken).success).toBe(false);
     const unknown = initialState();

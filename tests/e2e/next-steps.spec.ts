@@ -34,6 +34,7 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   page,
 }) => {
   await choose(page, "Karolina Wiśniewska", employerUrl);
+  await expect(page.locator(".record-stage")).toHaveText("Aplikacja wysłana");
   await expect(card(page)).toContainText("Do uzupełnienia");
   await page
     .getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")
@@ -43,7 +44,7 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   await selectStep(page, card(page), "Pierwsza rozmowa");
   await card(page)
     .getByLabel("Komentarz dla kandydata", { exact: false })
-    .fill("Termin rozmowy jeszcze ustalamy.");
+    .fill("Rozpoczęliśmy przegląd Twojej aplikacji.");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await expect(
     card(page).getByRole("heading", { name: "Kolejne kroki", exact: true }),
@@ -52,13 +53,12 @@ test("recruiter fills missing agreements, reschedules and shares public comments
   await expect(page.getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")).toHaveValue(
     "Prywatna uwaga pracodawcy.",
   );
-  await page
-    .getByLabel("Komentarz dla kandydata (opcjonalnie)", { exact: true })
-    .fill("Rozpoczęliśmy przegląd Twojej aplikacji.");
-  await page.getByRole("button", { name: "W przeglądzie", exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await page.reload();
   await expect(card(page)).toContainText("Pierwsza rozmowa");
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await choose(page, "Marek Nowak", candidateUrl);
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await expect(card(page)).toContainText("Termin nie został jeszcze ustalony.");
   await expect(card(page)).toContainText("Rozpoczęliśmy przegląd Twojej aplikacji.");
   await expect(page.getByText("Prywatna uwaga pracodawcy.", { exact: true })).toHaveCount(0);
@@ -273,16 +273,18 @@ test("recruiter adds a custom next step and editing keeps its public name", asyn
   expect(accessibility.violations).toEqual([]);
 });
 
-test("completed conversation closes its plan; feedback, technical evaluation and closing remain coherent", async ({
+test("completing a plan keeps the process in progress; feedback, technical evaluation and closing remain coherent", async ({
   page,
 }) => {
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
   await selectStep(page, card(page), "Pierwsza rozmowa");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
-  for (const stage of ["W przeglądzie", "Zaproszenie na rozmowę", "Pierwsza rozmowa odbyta"])
-    await page.getByRole("button", { name: stage, exact: true }).click();
-  await expect(card(page)).toContainText("Nie ustalono kolejnego kroku");
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
+  await card(page).getByRole("button", { name: "Krok zrealizowany" }).click();
+  await card(page).getByRole("button", { name: "Zapisz realizację" }).click();
+  await expect(card(page)).toContainText("Zrealizowano");
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
   await selectStep(page, card(page), "Przekazanie feedbacku");
   await card(page).getByLabel("Termin przekazania feedbacku", { exact: false }).fill("2026-11-20");
@@ -291,6 +293,7 @@ test("completed conversation closes its plan; feedback, technical evaluation and
     .fill("Do piątku wrócimy z feedbackiem.");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
   await choose(page, "Marek Nowak", candidateUrl);
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await expect(card(page)).toContainText("Do 20 listopada 2026");
   await expect(card(page)).toContainText("Do piątku wrócimy z feedbackiem.");
   await choose(page, "Karolina Wiśniewska", employerUrl);
@@ -299,8 +302,8 @@ test("completed conversation closes its plan; feedback, technical evaluation and
   await card(page).getByLabel("Data spotkania", { exact: false }).fill("2026-11-24");
   await pickTime(page, card(page), "14", "00");
   await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
-  await page.getByRole("button", { name: "Kolejny etap", exact: true }).click();
   await expect(card(page)).toContainText("Ewaluacja techniczna");
+  await expect(page.locator(".record-stage")).toHaveText("W procesie");
   await choose(page, "Marek Nowak", candidateUrl);
   await expect(card(page)).toContainText("24 listopada 2026");
   await expect(card(page)).toContainText("14:00");
@@ -309,6 +312,7 @@ test("completed conversation closes its plan; feedback, technical evaluation and
     .getByLabel("Komentarz dla kandydata (opcjonalnie)", { exact: true })
     .fill("Dziękujemy za udział w procesie.");
   await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
   await expect(card(page)).toContainText("Brak kolejnych działań");
   await expect(card(page).getByRole("button")).toHaveCount(0);
   await expect(card(page).locator(".next-step-warning")).toHaveCount(0);

@@ -12,7 +12,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
-import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
+import {
+  applicationStatus,
+  applicationStatusLabels,
+  currentPerson,
+  publishedJobs,
+  MIN_APPLICATION_ANSWER_LENGTH,
+} from "./model";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
@@ -471,39 +477,42 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       </Field>
       <div className="mt-6 space-y-4">
         {applications.length ? (
-          applications.map((a) => (
-            <article className="prototype-panel application-list-card" key={a.id}>
-              <div className="application-list-card-layout">
-                <div className="application-list-card-main">
-                  <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                  >
-                    {employer ? a.candidateName : a.jobTitle}
-                  </Link>
-                  <p className="my-3 text-muted-foreground">
-                    {employer
-                      ? a.jobTitle
-                      : state.companies.find((x) => x.id === a.companyId)?.name}
-                  </p>
-                  <p>
-                    {a.stage === "withdrawn" ? (
-                      <Badge variant="secondary" className="application-status-withdrawn">
-                        {stageLabels[a.stage]}
-                      </Badge>
-                    ) : (
-                      stageLabels[a.stage]
-                    )}
-                  </p>
-                  {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
+          applications.map((a) => {
+            const status = applicationStatus(a);
+            return (
+              <article className="prototype-panel application-list-card" key={a.id}>
+                <div className="application-list-card-layout">
+                  <div className="application-list-card-main">
+                    <Link
+                      className="text-xl font-semibold text-[var(--gui-link)]"
+                      to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
+                    >
+                      {employer ? a.candidateName : a.jobTitle}
+                    </Link>
+                    <p className="my-3 text-muted-foreground">
+                      {employer
+                        ? a.jobTitle
+                        : state.companies.find((x) => x.id === a.companyId)?.name}
+                    </p>
+                    <p>
+                      {status === "withdrawn" ? (
+                        <Badge variant="secondary" className="application-status-withdrawn">
+                          {applicationStatusLabels[status]}
+                        </Badge>
+                      ) : (
+                        applicationStatusLabels[status]
+                      )}
+                    </p>
+                    {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
+                  </div>
+                  <div className="application-list-card-aside">
+                    <MatchScore score={a.score} />
+                    <NextStepSummary application={a} />
+                  </div>
                 </div>
-                <div className="application-list-card-aside">
-                  <MatchScore score={a.score} />
-                  <NextStepSummary application={a} />
-                </div>
-              </div>
-            </article>
-          ))
+              </article>
+            );
+          })
         ) : (
           <Empty>Brak aplikacji spełniających kryteria.</Empty>
         )}

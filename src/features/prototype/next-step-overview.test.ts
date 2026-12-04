@@ -32,7 +32,7 @@ function makeApplication(
     ...base,
     id,
     candidateName,
-    stage: "reviewed",
+    stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
     ...activity("2026-11-01T09:00:00.000Z"),
