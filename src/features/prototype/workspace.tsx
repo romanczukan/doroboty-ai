@@ -4,7 +4,6 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { CheckCircle2, FileText, Search } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
 import { BackLink } from "@/components/back-link";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -497,20 +496,19 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                         : state.companies.find((x) => x.id === a.companyId)?.name}
                     </p>
                     <p>
-                      {status === "withdrawn" ? (
-                        <Badge variant="secondary" className="application-status-withdrawn">
-                          {applicationStatusLabels[status]}
-                        </Badge>
-                      ) : (
-                        applicationStatusLabels[status]
-                      )}
+                      <span className="record-stage" data-stage={status}>
+                        {applicationStatusLabels[status]}
+                      </span>
                     </p>
                     {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
                   </div>
                   <div className="application-list-card-aside">
                     <MatchScore score={a.score} />
-                    <NextStepSummary application={a} />
-                    {!employer && <FeedbackSummary application={a} />}
+                    {a.stage === "submitted" && <NextStepSummary application={a} />}
+                    <FeedbackSummary
+                      application={a}
+                      audience={employer ? "employer" : "candidate"}
+                    />
                     {!employer && a.stage === "submitted" && !a.availability && (
                       <AvailabilityReminder application={a} />
                     )}

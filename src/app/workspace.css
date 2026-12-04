@@ -1086,11 +1086,6 @@ code {
   height: 16px;
   margin-top: 3px;
 }
-.application-status-withdrawn {
-  background: color-mix(in srgb, var(--gui-error) 30%, var(--gui-surface));
-  color: var(--gui-text);
-  font-weight: 600;
-}
 .application-next-step-panel p {
   font-size: 14px;
   line-height: 1.55;

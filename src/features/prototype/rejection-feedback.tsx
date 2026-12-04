@@ -14,13 +14,20 @@ function FeedbackDate({ value }: { value: string }) {
   return <time dateTime={value}>{dateFormat.format(new Date(value))}</time>;
 }
 
-/** Compact candidate-facing status shown on the applications list. */
-export function FeedbackSummary({ application }: { application: Application }) {
+/** Compact role-aware feedback status shown on the applications list. */
+export function FeedbackSummary({
+  application,
+  audience,
+}: {
+  application: Application;
+  audience: "candidate" | "employer";
+}) {
   const id = useId();
   if (application.stage !== "rejected") return null;
   const feedback = application.feedback;
   const provided = Boolean(feedback?.providedAt);
   const requested = Boolean(feedback?.requestedAt);
+  const employer = audience === "employer";
   return (
     <aside
       className="application-next-step-panel application-feedback-panel"
@@ -32,15 +39,25 @@ export function FeedbackSummary({ application }: { application: Application }) {
         {provided
           ? "Feedback wystawiony"
           : requested
-            ? "Poproszono o feedback"
-            : "Możesz poprosić o feedback"}
+            ? employer
+              ? "Prośba kandydata"
+              : "Poproszono o feedback"
+            : employer
+              ? "Feedback do wystawienia"
+              : "Możesz poprosić o feedback"}
       </span>
       <p>
         {provided
-          ? "Rekruter wystawił feedback. Otwórz aplikację, aby go przeczytać."
+          ? employer
+            ? "Feedback jest widoczny dla kandydata w historii procesu."
+            : "Rekruter wystawił feedback. Otwórz aplikację, aby go przeczytać."
           : requested
-            ? "Rekruter zobaczy Twoją prośbę i uzupełni feedback."
-            : "Otwórz aplikację, aby poprosić rekrutera o feedback."}
+            ? employer
+              ? "Kandydat poprosił o feedback. Otwórz aplikację, aby go wystawić."
+              : "Rekruter zobaczy Twoją prośbę i uzupełni feedback."
+            : employer
+              ? "Otwórz aplikację, aby wystawić feedback po zakończeniu procesu."
+              : "Otwórz aplikację, aby poprosić rekrutera o feedback."}
       </p>
     </aside>
   );

@@ -63,8 +63,14 @@ test("recruiter can attach feedback to the rejection and the candidate reads it"
   ).toHaveCount(0);
   await expect(page.locator(".candidate-availability-form")).toHaveCount(0);
 
-  await page.goto(candidateList);
+  await choose(page, "Karolina Wiśniewska", employerList);
+  await expect(listCard(page).locator(".record-stage")).toHaveText("Proces zakończony");
   await expect(listCard(page)).toContainText("Feedback wystawiony");
+  await expect(listCard(page)).not.toContainText("Kolejne kroki");
+
+  await choose(page, "Marek Nowak", candidateList);
+  await expect(listCard(page)).toContainText("Feedback wystawiony");
+  await expect(listCard(page)).not.toContainText("Kolejne kroki");
   await expect(
     listCard(page).getByText("Pomóż rekruterowi i określ swoją gotowość do pracy"),
   ).toHaveCount(0);
@@ -96,6 +102,10 @@ test("candidate requests feedback and the recruiter handles it from the pending 
   );
   await expect(feedbackRegion(page).getByRole("button", { name: "Wyślij feedback" })).toBeVisible();
   await page.goto(employerList);
+  await expect(listCard(page).locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(listCard(page)).toContainText("Feedback po odrzuceniu");
+  await expect(listCard(page)).toContainText("Feedback do wystawienia");
+  await expect(listCard(page)).not.toContainText("Kolejne kroki");
   const overview = page.getByRole("region", { name: "Podsumowanie kolejnych kroków" });
   const feedbackList = overview.getByRole("region", {
     name: "Feedback do wystawienia",

@@ -163,6 +163,11 @@ test("published job → saved offer/draft → submitted application → employer
   await expect(page.locator(".match-score")).toHaveCSS("font-weight", "400");
   await expect(page.locator(".match-score")).toHaveCSS("background-color", /^color\(srgb/);
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
+  await page.goto("/#/app/kandydaci");
+  const hiredCard = page.locator(".application-list-card").filter({ hasText: "Anna Kowalska" });
+  await expect(hiredCard.locator(".record-stage")).toHaveText("Zatrudnienie");
+  await expect(hiredCard.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
+  await expect(hiredCard).not.toContainText("Kolejne kroki");
   await choose(page, "Anna Kowalska");
   await page.goto(candidateUrl);
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
