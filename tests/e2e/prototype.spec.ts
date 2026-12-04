@@ -157,10 +157,16 @@ test("published job → saved offer/draft → submitted application → employer
   await hireDialog.getByRole("button", { name: "Potwierdź zatrudnienie" }).click();
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
+  await expect(page.locator(".record-stage")).toHaveCSS(
+    "background-color",
+    "rgba(0, 144, 108, 0.2)",
+  );
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
   await choose(page, "Anna Kowalska");
   await page.goto(candidateUrl);
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
   await expect(
     page.getByText("Notatka pracodawcy — tylko panel firmy.", { exact: true }),
   ).toHaveCount(0);
@@ -749,6 +755,13 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await rejectDialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
   await expect(page.locator(".record-stage")).toBeFocused();
   await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "rejected");
+  await expect(page.locator(".record-stage")).toHaveCSS(
+    "background-color",
+    "rgba(252, 3, 45, 0.2)",
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.screenshot({ path: "artifacts/end-process/rejected-header.png" });
   await expect(note).toHaveCount(0);
   await expect(page.locator(".process-timeline")).toContainText(text);
   await expect(page.locator(".process-timeline")).toContainText(
