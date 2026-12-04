@@ -158,16 +158,25 @@ test("published job → saved offer/draft → submitted application → employer
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
   await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
-  await expect(page.locator(".record-stage")).toHaveCSS("background-color", /^color\(srgb/);
+  await expect(page.locator(".record-stage")).toHaveCSS("background-color", "rgb(242, 237, 228)");
+  await expect(page.locator(".record-stage")).toHaveCSS(
+    "box-shadow",
+    /rgb\(197, 189, 177\).*1px inset/,
+  );
   await expect(page.locator(".record-stage")).toHaveCSS("font-weight", "600");
   await expect(page.locator(".match-score")).toHaveCSS("font-weight", "400");
-  await expect(page.locator(".match-score")).toHaveCSS("background-color", /^color\(srgb/);
+  await expect(page.locator(".match-score")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".match-score")).toHaveCSS(
+    "box-shadow",
+    /rgb\(197, 189, 177\).*1px inset/,
+  );
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
   await page.goto("/#/app/kandydaci");
   const hiredCard = page.locator(".application-list-card").filter({ hasText: "Anna Kowalska" });
   await expect(hiredCard.locator(".application-stage")).toHaveText("Zatrudnienie");
   await expect(hiredCard.locator(".application-stage")).toHaveAttribute("data-stage", "hired");
   await expect(hiredCard).not.toContainText("Kolejne kroki");
+  await expect(hiredCard.locator(".application-list-card-rail")).toBeHidden();
   await choose(page, "Anna Kowalska");
   await page.goto(candidateUrl);
   await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
@@ -845,7 +854,7 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await expect(page.locator(".record-stage")).toBeFocused();
   await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
   await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "rejected");
-  await expect(page.locator(".record-stage")).toHaveCSS("background-color", /^color\(srgb/);
+  await expect(page.locator(".record-stage")).toHaveCSS("background-color", "rgb(242, 237, 228)");
   await expect(page.locator(".record-stage")).toHaveCSS("font-weight", "600");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.screenshot({ path: "artifacts/end-process/rejected-header.png" });
