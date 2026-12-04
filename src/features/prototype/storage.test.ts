@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { initialState } from "./model";
+import { applicationStatus, initialState } from "./model";
+import { applicationHistory } from "./application-history";
 import {
   MAX_IMPORT_BYTES,
   parseState,
@@ -61,6 +62,31 @@ describe("browser persistence and recovery", () => {
     s.saved = [{ candidateId: "missing", jobId: s.jobs[0].id }];
     expect(() => parseState(JSON.stringify(s))).toThrow("Dotychczasowy stan");
     expect(() => parseState(" ".repeat(MAX_IMPORT_BYTES + 1))).toThrow("za duży");
+  });
+  it("migrates legacy intermediate stages while keeping their history readable", () => {
+    const state = initialState();
+    const raw = JSON.parse(serializeState(state));
+    raw.applications[0].stage = "first_conversation_held";
+    raw.applications[0].events = [
+      { stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" },
+      { stage: "reviewed", at: "2026-11-03T09:00:00.000Z", note: "Review note" },
+      {
+        stage: "first_conversation_held",
+        at: "2026-11-04T09:00:00.000Z",
+        note: "Private note",
+      },
+    ];
+    const parsed = parseState(JSON.stringify(raw));
+    const application = parsed.applications[0];
+    expect(application.stage).toBe("submitted");
+    expect(applicationStatus(application)).toBe("in_progress");
+    expect(applicationHistory(application, "candidate").map((item) => item.title)).toEqual([
+      "Aplikacja wysłana",
+      "W przeglądzie",
+      "Pierwsza rozmowa odbyta",
+    ]);
+    expect(applicationHistory(application, "employer").at(-1)?.note).toBe("Private note");
+    expect(raw.applications[0].stage).toBe("first_conversation_held");
   });
   it("accepts legacy appearance preferences without changing scenario data", () => {
     const state = initialState();

@@ -3,17 +3,19 @@ import { usePostHog } from "@posthog/react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
-import { nextStages, stageLabels, type Application } from "./model";
+import { nextStages, stageLabels, type Application, type RejectionReason } from "./model";
 import { usePrototype } from "./store";
 import { applicationHistory } from "./application-history";
 import { NextStepCard } from "./next-step-card";
+import { EndProcessDialog } from "./end-process-dialog";
 
 export function RecruitingApplication({ application }: { application: Application }) {
-  const { state, run } = usePrototype();
+  const { state, run, error, clearError } = usePrototype();
   const posthog = usePostHog();
   const [note, setNote] = useState("");
   const [publicComment, setPublicComment] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  const [decision, setDecision] = useState<"hired" | "rejected" | null>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const pendingFocus = useRef(false);
   const company = state.companies.find((item) => item.id === application.companyId);
@@ -25,6 +27,30 @@ export function RecruitingApplication({ application }: { application: Applicatio
       pendingFocus.current = false;
     }
   }, [application.stage]);
+
+  function confirmDecision(reason: RejectionReason | null) {
+    if (!decision) return;
+    if (
+      run({
+        type: "stage",
+        applicationId: application.id,
+        stage: decision,
+        note,
+        publicComment,
+        ...(decision === "rejected" ? { closeReason: reason ?? undefined } : {}),
+      })
+    ) {
+      posthog.capture("application_stage_changed", {
+        application_stage: decision,
+        ...(decision === "rejected" && reason ? { close_reason: reason.kind } : {}),
+      });
+      setNote("");
+      setPublicComment("");
+      setAnnouncement(`Zapisano etap: ${stageLabels[decision]}.`);
+      pendingFocus.current = true;
+      setDecision(null);
+    }
+  }
 
   return (
     <>
@@ -51,21 +77,9 @@ export function RecruitingApplication({ application }: { application: Applicatio
                     key={stage}
                     variant={stage === "rejected" ? "outline" : "default"}
                     onClick={() => {
-                      if (
-                        run({
-                          type: "stage",
-                          applicationId: application.id,
-                          stage,
-                          note,
-                          publicComment,
-                        })
-                      ) {
-                        posthog.capture("application_stage_changed", { application_stage: stage });
-                        setNote("");
-                        setPublicComment("");
-                        setAnnouncement(`Zapisano etap: ${stageLabels[stage]}.`);
-                        pendingFocus.current = true;
-                      }
+                      if (stage !== "hired" && stage !== "rejected") return;
+                      clearError();
+                      setDecision(stage);
                     }}
                   >
                     {stageLabels[stage]}
@@ -117,6 +131,17 @@ export function RecruitingApplication({ application }: { application: Applicatio
           </>
         ) : null}
       </ApplicationRecord>
+      <EndProcessDialog
+        decision={decision}
+        error={error}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDecision(null);
+            clearError();
+          }
+        }}
+        onConfirm={confirmDecision}
+      />
       <p role="status" className="sr-only">
         {announcement}
       </p>

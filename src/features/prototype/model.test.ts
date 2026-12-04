@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import { initialState, nextStages, stages, transition, stateSchema, type State } from "./model";
+import { applicationHistory } from "./application-history";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -52,35 +53,90 @@ describe("coherent browser scenario", () => {
     expect(app.sourceNotes).toBe("Original notes");
     expect(app.generatedAnswer).toBe("Generated copy");
   });
-  it("supports employer review through conversation and continuation without skipping stages", () => {
+  it("moves from submission straight to a terminal decision", () => {
+    expect(stages).toEqual(["submitted", "rejected", "withdrawn", "hired"]);
+    expect(nextStages.submitted).toEqual(["hired", "rejected"]);
     let s = as(submitted(), "employer-brightlabs");
     expect(() =>
       transition(
         s,
-        { type: "stage", applicationId: "application-anna", stage: "continued", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "submitted", note: "" },
         time,
       ),
     ).toThrow();
-    for (const stage of [
-      "reviewed",
-      "interview_invited",
-      "first_conversation_held",
-      "continued",
-      "hired",
-    ] as const)
-      s = transition(
-        s,
-        { type: "stage", applicationId: "application-anna", stage, note: "Employer note" },
-        time,
-      );
+    s = transition(
+      s,
+      { type: "stage", applicationId: "application-anna", stage: "hired", note: "Employer note" },
+      time,
+    );
     expect(s.applications.at(-1)?.stage).toBe("hired");
-    expect(s.applications.at(-1)?.events).toHaveLength(6);
+    expect(s.applications.at(-1)?.events).toHaveLength(2);
+    expect(s.applications.at(-1)?.events.at(-1)?.closeReason).toBeNull();
+  });
+  it("requires and exposes a reason when rejecting an application", () => {
+    let s = as(submitted(), "employer-brightlabs");
+    expect(() =>
+      transition(
+        s,
+        { type: "stage", applicationId: "application-anna", stage: "rejected", note: "" },
+        time,
+      ),
+    ).toThrow();
+    s = transition(
+      s,
+      {
+        type: "stage",
+        applicationId: "application-anna",
+        stage: "rejected",
+        note: "",
+        publicComment: "Dziękujemy za udział.",
+        closeReason: { kind: "process_unavailable", text: "" },
+      },
+      time,
+    );
+    const application = s.applications.at(-1)!;
+    expect(application.events.at(-1)?.closeReason).toEqual({
+      kind: "process_unavailable",
+      text: "",
+    });
+    expect(applicationHistory(application, "candidate").at(-1)).toMatchObject({
+      title: "Proces zakończony",
+      details: "Powód zakończenia: Brak możliwości kontynuowania rekrutacji",
+      publicComment: "Dziękujemy za udział.",
+    });
+  });
+  it("requires a trimmed custom text for the other rejection reason", () => {
+    const s = as(submitted(), "employer-brightlabs");
+    const base = {
+      type: "stage" as const,
+      applicationId: "application-anna",
+      stage: "rejected" as const,
+      note: "",
+    };
+    expect(() =>
+      transition(s, { ...base, closeReason: { kind: "other", text: "   " } }, time),
+    ).toThrow();
+    expect(() =>
+      transition(s, { ...base, closeReason: { kind: "other", text: "x".repeat(51) } }, time),
+    ).toThrow();
+    const result = transition(
+      s,
+      { ...base, closeReason: { kind: "other", text: "  Budżet zamknięty  " } },
+      time,
+    );
+    expect(result.applications.at(-1)?.events.at(-1)?.closeReason).toEqual({
+      kind: "other",
+      text: "Budżet zamknięty",
+    });
+    expect(applicationHistory(result.applications.at(-1)!, "candidate").at(-1)?.details).toBe(
+      "Powód zakończenia: Inne: Budżet zamknięty",
+    );
   });
   it("rejects another employer’s stage writes and another candidate’s withdrawal", () => {
     expect(() =>
       transition(
         as(submitted(), "employer-northstar"),
-        { type: "stage", applicationId: "application-anna", stage: "reviewed", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "hired", note: "" },
         time,
       ),
     ).toThrow();
@@ -98,7 +154,7 @@ describe("coherent browser scenario", () => {
     expect(() =>
       transition(
         as(s, "employer-brightlabs"),
-        { type: "stage", applicationId: "application-anna", stage: "reviewed", note: "" },
+        { type: "stage", applicationId: "application-anna", stage: "hired", note: "" },
         time,
       ),
     ).toThrow();
@@ -118,7 +174,12 @@ describe("coherent browser scenario", () => {
     s.applications.push({ ...s.applications.at(-1)!, id: "another-id" });
     expect(stateSchema.safeParse(s).success).toBe(false);
     const broken = submitted();
-    broken.applications.at(-1)!.events.push({ stage: "hired", at: time, note: "" });
+    broken.applications
+      .at(-1)!
+      .events.push(
+        { stage: "hired", at: time, note: "", closeReason: null },
+        { stage: "rejected", at: time, note: "", closeReason: null },
+      );
     broken.applications.at(-1)!.stage = "hired";
     expect(stateSchema.safeParse(broken).success).toBe(false);
     const unknown = initialState();

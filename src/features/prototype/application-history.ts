@@ -1,4 +1,4 @@
-import { stageLabels, type Application } from "./model";
+import { historyStageLabels, rejectionReasonLabel, type Application } from "./model";
 import { formatCompletedOn, formatNextStepDate, nextStepLabel } from "./next-steps";
 
 export type ApplicationHistoryItem = {
@@ -14,8 +14,11 @@ export type ApplicationHistoryItem = {
 export function applicationHistory(application: Application, audience: "employer" | "candidate") {
   const items: ApplicationHistoryItem[] = application.events.map((event, index) => ({
     id: `stage-${index}`,
-    title: stageLabels[event.stage],
+    title: historyStageLabels[event.stage],
     at: event.at,
+    details: event.closeReason
+      ? `Powód zakończenia: ${rejectionReasonLabel(event.closeReason)}`
+      : undefined,
     ...(audience === "employer" ? { note: event.note } : {}),
     publicComment: event.publicComment,
   }));

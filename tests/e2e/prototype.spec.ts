@@ -151,14 +151,22 @@ test("published job → saved offer/draft → submitted application → employer
   await page
     .getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")
     .fill("Notatka pracodawcy — tylko panel firmy.");
-  await page.getByRole("button", { name: "W przeglądzie", exact: true }).click();
-  for (const label of ["Zaproszenie na rozmowę", "Pierwsza rozmowa odbyta", "Kolejny etap"])
-    await page.getByRole("button", { name: label, exact: true }).click();
+  await page.getByRole("button", { name: "Zatrudnienie", exact: true }).click();
+  const hireDialog = page.getByRole("dialog", { name: "Potwierdzić zatrudnienie?" });
+  await expect(hireDialog).toBeVisible();
+  await hireDialog.getByRole("button", { name: "Potwierdź zatrudnienie" }).click();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toBeVisible();
+  await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
+  await expect(page.locator(".record-stage")).toHaveCSS(
+    "background-color",
+    "rgba(0, 144, 108, 0.2)",
+  );
+  await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
   await choose(page, "Anna Kowalska");
   await page.goto(candidateUrl);
-  await expect(page.locator(".record-stage")).toHaveText("Kolejny etap");
+  await expect(page.locator(".record-stage")).toHaveText("Zatrudnienie");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
   await expect(
     page.getByText("Notatka pracodawcy — tylko panel firmy.", { exact: true }),
   ).toHaveCount(0);
@@ -740,18 +748,29 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await expect(note).toHaveValue(text);
   await expect(preview).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "W przeglądzie", exact: true }).click();
+  await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
+  const rejectDialog = page.getByRole("dialog", { name: "Zakończyć proces?" });
+  await expect(rejectDialog).toBeVisible();
+  await rejectDialog.getByRole("radio", { name: "Kandydatura odrzucona" }).check();
+  await rejectDialog.getByRole("button", { name: "Zakończ proces", exact: true }).click();
   await expect(page.locator(".record-stage")).toBeFocused();
-  await expect(note).toHaveValue("");
+  await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "rejected");
+  await expect(page.locator(".record-stage")).toHaveCSS(
+    "background-color",
+    "rgba(252, 3, 45, 0.2)",
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.screenshot({ path: "artifacts/end-process/rejected-header.png" });
+  await expect(note).toHaveCount(0);
   await expect(page.locator(".process-timeline")).toContainText(text);
+  await expect(page.locator(".process-timeline")).toContainText(
+    "Powód zakończenia: Kandydatura odrzucona",
+  );
   await page.reload();
   await expect(page.locator(".process-timeline")).toContainText(text);
-  await note.fill("Zakończenie przykładowego procesu.");
-  await page.getByRole("button", { name: "Proces zakończony", exact: true }).click();
-  await expect(page.locator(".record-stage")).toBeFocused();
-  await expect(note).toHaveCount(0);
   await expect(page.locator(".record-actions")).toHaveCount(0);
-  await expect(page.locator(".process-timeline li")).toHaveCount(3);
+  await expect(page.locator(".process-timeline li")).toHaveCount(2);
   const accessibility = await new AxeBuilder({ page }).include(".recruiting-record").analyze();
   expect(accessibility.violations).toEqual([]);
   await choose(page, "Marek Nowak");
@@ -918,11 +937,12 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   const state = initialState();
   state.activePersonId = "candidate-marek";
   const record = state.applications[0];
-  record.stage = "reviewed";
+  record.stage = "submitted";
   record.events.push({
     stage: "reviewed",
     at: "2026-11-02T10:00:00.000Z",
     note: "Notatka wyłącznie dla pracodawcy.",
+    closeReason: null,
   });
   record.sourceNotes = "Dawna prywatna notatka źródłowa.";
   record.generatedAnswer = "Dawna propozycja, która nie jest zatwierdzoną odpowiedzią.";
@@ -998,8 +1018,8 @@ test("employer candidate list ranks withdrawn applications last and highlights t
     nextStep: null,
     nextStepUpdates: [],
     events: [
-      { stage: "submitted" as const, at: base.events[0].at, note: "" },
-      { stage: "withdrawn" as const, at: "2026-11-03T09:00:00.000Z", note: "" },
+      { stage: "submitted" as const, at: base.events[0].at, note: "", closeReason: null },
+      { stage: "withdrawn" as const, at: "2026-11-03T09:00:00.000Z", note: "", closeReason: null },
     ],
   });
   state.applications = [

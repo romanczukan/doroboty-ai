@@ -83,37 +83,89 @@ const personSchema = profileSchema.extend({
   exampleScore: z.number().int().min(0).max(100),
   exampleSummary: text,
 });
-export const stages = [
-  "submitted",
+/** Intermediate stages are historical only; new processes go straight to a terminal decision. */
+export const stages = ["submitted", "rejected", "withdrawn", "hired"] as const;
+export type Stage = (typeof stages)[number];
+export const legacyStages = [
   "reviewed",
   "interview_invited",
   "first_conversation_held",
   "continued",
+] as const;
+export type LegacyStage = (typeof legacyStages)[number];
+export const historyStages = [
+  "submitted",
+  ...legacyStages,
   "rejected",
   "withdrawn",
   "hired",
 ] as const;
-export type Stage = (typeof stages)[number];
+export type HistoryStage = (typeof historyStages)[number];
 export const stageLabels: Record<Stage, string> = {
   submitted: "Aplikacja wysłana",
-  reviewed: "W przeglądzie",
-  interview_invited: "Zaproszenie na rozmowę",
-  first_conversation_held: "Pierwsza rozmowa odbyta",
-  continued: "Kolejny etap",
   rejected: "Proces zakończony",
   withdrawn: "Wycofana",
   hired: "Zatrudnienie",
 };
+export const legacyStageLabels: Record<LegacyStage, string> = {
+  reviewed: "W przeglądzie",
+  interview_invited: "Zaproszenie na rozmowę",
+  first_conversation_held: "Pierwsza rozmowa odbyta",
+  continued: "Kolejny etap",
+};
+export const historyStageLabels: Record<HistoryStage, string> = {
+  ...stageLabels,
+  ...legacyStageLabels,
+};
+export function isLegacyStage(value: string): value is LegacyStage {
+  return (legacyStages as readonly string[]).includes(value);
+}
 export const nextStages: Record<Stage, Stage[]> = {
-  submitted: ["reviewed", "rejected"],
-  reviewed: ["interview_invited", "rejected"],
-  interview_invited: ["first_conversation_held", "rejected"],
-  first_conversation_held: ["continued", "rejected"],
-  continued: ["hired", "rejected"],
+  submitted: ["hired", "rejected"],
   rejected: [],
   withdrawn: [],
   hired: [],
 };
+export const rejectionReasonKinds = ["candidate_rejected", "process_unavailable", "other"] as const;
+export type RejectionReasonKind = (typeof rejectionReasonKinds)[number];
+export const rejectionReasonMaxLength = 50;
+export const rejectionReasonLabels: Record<RejectionReasonKind, string> = {
+  candidate_rejected: "Kandydatura odrzucona",
+  process_unavailable: "Brak możliwości kontynuowania rekrutacji",
+  other: "Inne",
+};
+export const rejectionReasonOptions = rejectionReasonKinds.map((kind) => ({
+  value: kind,
+  label: rejectionReasonLabels[kind],
+}));
+export const rejectionReasonSchema = z
+  .object({
+    kind: z.enum(rejectionReasonKinds),
+    text: z
+      .string()
+      .trim()
+      .max(
+        rejectionReasonMaxLength,
+        `Powód może mieć maksymalnie ${rejectionReasonMaxLength} znaków.`,
+      )
+      .default(""),
+  })
+  .superRefine((reason, ctx) => {
+    if (reason.kind === "other" && !reason.text)
+      ctx.addIssue({
+        code: "custom",
+        path: ["text"],
+        message: "Wpisz własny powód zakończenia.",
+      });
+  })
+  .transform((reason) => ({
+    ...reason,
+    text: reason.kind === "other" ? reason.text : "",
+  }));
+export type RejectionReason = z.infer<typeof rejectionReasonSchema>;
+export function rejectionReasonLabel(reason: RejectionReason) {
+  return reason.kind === "other" ? `Inne: ${reason.text}` : rejectionReasonLabels[reason.kind];
+}
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -134,10 +186,11 @@ const applicationSchema = z.object({
   events: z
     .array(
       z.object({
-        stage: z.enum(stages),
+        stage: z.enum(historyStages),
         at: z.iso.datetime(),
         note: text,
         publicComment: publicCommentSchema.optional(),
+        closeReason: rejectionReasonSchema.nullable().default(null),
       }),
     )
     .min(1)
@@ -190,7 +243,10 @@ export const stateSchema = z
       )
         problem("Invalid application reference");
       keys.add(key);
-      if (a.events[0]?.stage !== "submitted" || a.events.at(-1)?.stage !== a.stage)
+      const lastEvent = a.events.at(-1);
+      const migratedHistory =
+        a.stage === "submitted" && lastEvent !== undefined && isLegacyStage(lastEvent.stage);
+      if (a.events[0]?.stage !== "submitted" || (lastEvent?.stage !== a.stage && !migratedHistory))
         problem("Invalid application history");
       if (["withdrawn", "rejected", "hired"].includes(a.stage) && a.nextStep)
         problem("Terminal application has an active next step");
@@ -212,16 +268,21 @@ export const stateSchema = z
         previousAt = update.at;
       }
       if (!sameNextStep(a.nextStep, previousStep)) problem("Next step differs from history");
+      for (const event of a.events)
+        if (event.closeReason !== null && event.stage !== "rejected")
+          problem("Invalid close reason");
       for (let i = 1; i < a.events.length; i++) {
         const before = a.events[i - 1];
         const after = a.events[i];
+        if (after.at < before.at) problem("Invalid event order");
+        // Imported legacy stages stay visible in history but are not re-validated against the new graph.
+        if (isLegacyStage(before.stage) || isLegacyStage(after.stage)) continue;
         if (!(
           nextStages[before.stage].includes(after.stage) ||
           (after.stage === "withdrawn" &&
             !["hired", "rejected", "withdrawn"].includes(before.stage))
         ))
           problem("Invalid stage transition");
-        if (after.at < before.at) problem("Invalid event order");
       }
     }
     for (const list of [s.saved, s.drafts]) {
@@ -237,6 +298,29 @@ export const stateSchema = z
 export type State = z.infer<typeof stateSchema>;
 export type Person = State["people"][number];
 export type Application = State["applications"][number];
+export type ApplicationStatus = "submitted" | "in_progress" | "rejected" | "withdrawn" | "hired";
+export const applicationStatusLabels: Record<ApplicationStatus, string> = {
+  submitted: stageLabels.submitted,
+  in_progress: "W procesie",
+  rejected: stageLabels.rejected,
+  withdrawn: stageLabels.withdrawn,
+  hired: stageLabels.hired,
+};
+/**
+ * "W procesie" is derived from activity. Planning or completing a next step starts the process,
+ * and migrated intermediate-stage history counts as started activity.
+ */
+export function applicationStatus(
+  application: Pick<Application, "stage" | "events" | "nextStepUpdates">,
+): ApplicationStatus {
+  if (application.stage !== "submitted") return application.stage;
+  if (
+    application.nextStepUpdates.length > 0 ||
+    application.events.some((event) => isLegacyStage(event.stage))
+  )
+    return "in_progress";
+  return "submitted";
+}
 export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
@@ -256,7 +340,14 @@ export type Action =
       answer: string;
       consent: boolean;
     }
-  | { type: "stage"; applicationId: string; stage: Stage; note: string; publicComment?: string }
+  | {
+      type: "stage";
+      applicationId: string;
+      stage: Stage;
+      note: string;
+      publicComment?: string;
+      closeReason?: RejectionReason;
+    }
   | { type: "next_step"; applicationId: string; step: NextStep; comment: string }
   | { type: "complete_step"; applicationId: string; completedOn: string }
   | { type: "withdraw"; applicationId: string }
@@ -293,7 +384,7 @@ export function initialState(): State {
     stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
-    events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
+    events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "", closeReason: null }],
   });
   return stateSchema.parse(state);
 }
@@ -435,6 +526,10 @@ export function transition(
       if (application.companyId !== p.companyId || !nextStages[application.stage].includes(stage))
         fail("Ta zmiana etapu nie jest dostępna.");
     }
+    const closeReason =
+      action.type === "stage" && stage === "rejected"
+        ? rejectionReasonSchema.parse(action.closeReason)
+        : null;
     application.stage = stage;
     application.events.push({
       stage,
@@ -443,18 +538,14 @@ export function transition(
       ...(action.type === "stage"
         ? { publicComment: publicCommentSchema.parse(action.publicComment ?? "") }
         : {}),
+      closeReason,
     });
-    const terminal = ["withdrawn", "rejected", "hired"].includes(stage);
-    if (
-      application.nextStep &&
-      (terminal ||
-        (stage === "first_conversation_held" && application.nextStep.kind === "interview"))
-    ) {
+    if (application.nextStep) {
       application.nextStepUpdates.push({
         at: now,
         before: application.nextStep,
         after: null,
-        reason: terminal ? "closed" : "completed",
+        reason: "closed",
         comment: "",
         completedOn: null,
       });

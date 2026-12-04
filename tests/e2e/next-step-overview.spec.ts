@@ -57,12 +57,12 @@ function seedState(): State {
     candidateName,
     jobId,
     jobTitle,
-    stage: "reviewed",
+    stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
     events: [
-      { stage: "submitted", at: iso(now, -50), note: "" },
-      { stage: "reviewed", at: iso(now, lastActivity), note: "" },
+      { stage: "submitted", at: iso(now, -50), note: "", closeReason: null },
+      { stage: "reviewed", at: iso(now, lastActivity), note: "", closeReason: null },
     ],
     ...overrides,
   });
@@ -203,8 +203,8 @@ function seedState(): State {
       {
         stage: "withdrawn",
         events: [
-          { stage: "submitted", at: iso(now, -50), note: "" },
-          { stage: "withdrawn", at: iso(now, -30), note: "" },
+          { stage: "submitted", at: iso(now, -50), note: "", closeReason: null },
+          { stage: "withdrawn", at: iso(now, -30), note: "", closeReason: null },
         ],
       },
     ),

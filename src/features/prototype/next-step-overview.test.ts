@@ -17,8 +17,8 @@ function feedback(scheduledFor: string | null): NextStep {
 function activity(at: string): Pick<Application, "events"> {
   return {
     events: [
-      { stage: "submitted", at: "2026-10-01T09:00:00.000Z", note: "" },
-      { stage: "reviewed", at, note: "" },
+      { stage: "submitted", at: "2026-10-01T09:00:00.000Z", note: "", closeReason: null },
+      { stage: "reviewed", at, note: "", closeReason: null },
     ],
   };
 }
@@ -32,7 +32,7 @@ function makeApplication(
     ...base,
     id,
     candidateName,
-    stage: "reviewed",
+    stage: "submitted",
     nextStep: null,
     nextStepUpdates: [],
     ...activity("2026-11-01T09:00:00.000Z"),
@@ -56,7 +56,10 @@ function terminal(stage: Stage, application: Application): Application {
     stage,
     nextStep: null,
     nextStepUpdates: [update("2026-11-02T09:00:00.000Z", interview(null), null, "closed")],
-    events: [...application.events, { stage, at: "2026-11-02T09:00:00.000Z", note: "" }],
+    events: [
+      ...application.events,
+      { stage, at: "2026-11-02T09:00:00.000Z", note: "", closeReason: null },
+    ],
   };
 }
 

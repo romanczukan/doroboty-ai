@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { Application } from "./model";
+import { rejectionReasonLabel, type Application } from "./model";
 import {
   currentWarsawDate,
   formatCompletedOn,
@@ -88,6 +88,8 @@ export function NextStepCard({
   >(null);
   const focusCustomLabel = useRef(false);
   const step = application.nextStep;
+  const rejectionReason =
+    application.stage === "rejected" ? (application.events.at(-1)?.closeReason ?? null) : null;
   const status = nextStepStatus(application);
   const { terminal, completed } = status;
   const hasChanges =
@@ -188,11 +190,18 @@ export function NextStepCard({
                 : "Czekamy na ustalenie kolejnego kroku"}
       </h3>
       {terminal ? (
-        <p className="record-caption">
-          {application.stage === "withdrawn"
-            ? "Aplikacja została wycofana."
-            : "Proces rekrutacyjny został zakończony."}
-        </p>
+        <>
+          <p className="record-caption">
+            {application.stage === "withdrawn"
+              ? "Aplikacja została wycofana."
+              : "Proces rekrutacyjny został zakończony."}
+          </p>
+          {rejectionReason && (
+            <p className="record-caption">
+              Powód zakończenia: {rejectionReasonLabel(rejectionReason)}
+            </p>
+          )}
+        </>
       ) : completed ? (
         <p className="next-step-date next-step-completed">
           <Check aria-hidden="true" size={18} />

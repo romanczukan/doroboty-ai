@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { initialState, stateSchema, transition, type State, type Stage } from "./model";
+import {
+  applicationStatus,
+  initialState,
+  stateSchema,
+  transition,
+  type State,
+  type Stage,
+} from "./model";
 import { applicationHistory } from "./application-history";
 import { nextStepStatus } from "./next-step-status";
 import { parseState, serializeState } from "./storage";
@@ -33,6 +40,9 @@ function stage(state: State, value: Stage, publicComment = "") {
       stage: value,
       note: "Private employer note",
       publicComment,
+      ...(value === "rejected"
+        ? { closeReason: { kind: "candidate_rejected" as const, text: "" } }
+        : {}),
     },
     now,
   );
@@ -145,10 +155,21 @@ describe("next step planning and public history", () => {
     };
     expect(stateSchema.safeParse(drift).success).toBe(false);
   });
+  it("derives the in-progress status from next-step activity without a stage event", () => {
+    const before = employer();
+    expect(applicationStatus(before.applications[0])).toBe("submitted");
+    const planned = plan(before, meeting);
+    expect(applicationStatus(planned.applications[0])).toBe("in_progress");
+    expect(planned.applications[0].events).toEqual(before.applications[0].events);
+    const completed = complete(planned);
+    expect(applicationStatus(completed.applications[0])).toBe("in_progress");
+    const hired = stage(completed, "hired");
+    expect(applicationStatus(hired.applications[0])).toBe("hired");
+  });
   it("projects public stage comments while excluding every private recruiting note", () => {
     const state = stage(
       plan(employer(), meeting, "Zapraszamy."),
-      "reviewed",
+      "rejected",
       "Przeglądamy aplikację.",
     );
     const candidate = applicationHistory(state.applications[0], "candidate");
@@ -179,29 +200,18 @@ describe("next step planning and public history", () => {
       ),
     ).toThrow();
   });
-  it("completes a first interview only when the conversation is marked held", () => {
-    let state = stage(stage(plan(employer(), meeting), "reviewed"), "interview_invited");
-    expect(state.applications[0].nextStep).toEqual(meeting);
-    state = stage(state, "first_conversation_held");
-    expect(state.applications[0].nextStep).toBeNull();
-    expect(state.applications[0].nextStepUpdates.at(-1)).toMatchObject({
+  it("keeps a planned first interview until the employer closes the process", () => {
+    const planned = plan(employer(), meeting);
+    expect(planned.applications[0].nextStep).toEqual(meeting);
+    const hired = stage(planned, "hired");
+    expect(hired.applications[0].nextStep).toBeNull();
+    expect(hired.applications[0].nextStepUpdates.at(-1)).toMatchObject({
       before: meeting,
       after: null,
-      reason: "completed",
+      reason: "closed",
     });
-    expect(stateSchema.safeParse(state).success).toBe(true);
-    const feedback = plan(state, { kind: "feedback", scheduledFor: "2026-11-20" });
-    expect(stage(feedback, "continued").applications[0].nextStep).toEqual(
-      feedback.applications[0].nextStep,
-    );
-  });
-  it("retains technical plans across nonterminal stage changes", () => {
-    const technical: NextStep = { kind: "technical", scheduledFor: "2026-11-24T13:00:00.000Z" };
-    const state = stage(
-      stage(stage(plan(employer(), technical), "reviewed"), "interview_invited"),
-      "first_conversation_held",
-    );
-    expect(state.applications[0].nextStep).toEqual(technical);
+    expect(hired.applications[0].events.at(-1)?.stage).toBe("hired");
+    expect(stateSchema.safeParse(hired).success).toBe(true);
   });
   it("marks a planned step complete with an actual date without changing the stage", () => {
     const before = plan(employer(), meeting, "Termin potwierdzony.");
@@ -322,14 +332,6 @@ describe("next step planning and public history", () => {
         state = transition(state, { type: "select_person", id: "candidate-marek" });
         state = transition(state, { type: "withdraw", applicationId: "application-example" }, now);
       } else {
-        if (end === "hired")
-          for (const value of [
-            "reviewed",
-            "interview_invited",
-            "first_conversation_held",
-            "continued",
-          ] as const)
-            state = stage(state, value);
         state = stage(state, end, "Dziękujemy za udział.");
       }
       expect(state.applications[0].nextStep).toBeNull();
@@ -365,7 +367,7 @@ describe("next step planning and public history", () => {
       nextStepSchema.safeParse({ kind: "interview", scheduledFor: "2026-11-17" }).success,
     ).toBe(false);
     expect(() => plan(employer(), meeting, "x".repeat(2001))).toThrow();
-    expect(() => stage(employer(), "reviewed", "x".repeat(2001))).toThrow();
+    expect(() => stage(employer(), "rejected", "x".repeat(2001))).toThrow();
     const expired: NextStep = { kind: "feedback", scheduledFor: "2026-11-03" };
     const result = plan(employer(), expired);
     expect(parseState(serializeState(result)).applications[0].nextStep).toEqual(expired);
