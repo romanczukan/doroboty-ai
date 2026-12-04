@@ -346,16 +346,16 @@
 .record-stage {
   padding: 3px 12px;
   border-radius: var(--gui-radius-s);
-  background: var(--gui-color-1-transparent);
+  background: color-mix(in srgb, var(--gui-color-1) 60%, var(--gui-surface));
+  color: var(--gui-text);
+  font-weight: 600;
 }
 .record-stage[data-stage="hired"] {
-  background: var(--gui-success-transparent);
-  color: color-mix(in srgb, var(--gui-success) 55%, var(--gui-text));
+  background: color-mix(in srgb, var(--gui-success) 34%, var(--gui-surface));
 }
 .record-stage[data-stage="rejected"],
 .record-stage[data-stage="withdrawn"] {
-  background: var(--gui-error-transparent);
-  color: color-mix(in srgb, var(--gui-error) 45%, var(--gui-text));
+  background: color-mix(in srgb, var(--gui-error) 30%, var(--gui-surface));
 }
 .record-stage:focus {
   outline: 2px solid var(--gui-focus);

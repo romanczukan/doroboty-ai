@@ -1087,8 +1087,8 @@ code {
   margin-top: 3px;
 }
 .application-status-withdrawn {
-  background: var(--gui-error-transparent);
-  color: color-mix(in srgb, var(--gui-error) 45%, var(--gui-text));
+  background: color-mix(in srgb, var(--gui-error) 30%, var(--gui-surface));
+  color: var(--gui-text);
   font-weight: 600;
 }
 .application-next-step-panel p {

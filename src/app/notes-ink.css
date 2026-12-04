@@ -235,20 +235,20 @@ footer {
   color: var(--gui-text);
   font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.6;
 }
 .match-score[data-score-band="red"] {
-  background: var(--gui-match-red);
+  background: color-mix(in srgb, var(--gui-match-red) 26%, var(--gui-surface));
 }
 .match-score[data-score-band="orange"] {
-  background: var(--gui-match-orange);
+  background: color-mix(in srgb, var(--gui-match-orange) 26%, var(--gui-surface));
 }
 .match-score[data-score-band="yellow"] {
-  background: var(--gui-match-yellow);
+  background: color-mix(in srgb, var(--gui-match-yellow) 26%, var(--gui-surface));
 }
 .match-score[data-score-band="green"] {
-  background: var(--gui-match-green);
+  background: color-mix(in srgb, var(--gui-match-green) 26%, var(--gui-surface));
 }
 
 /* C13 context returns share one anatomy across public and workspace screens. */
