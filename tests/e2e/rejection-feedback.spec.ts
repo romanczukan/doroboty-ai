@@ -64,7 +64,7 @@ test("recruiter can attach feedback to the rejection and the candidate reads it"
   await expect(page.locator(".candidate-availability-form")).toHaveCount(0);
 
   await choose(page, "Karolina Wiśniewska", employerList);
-  await expect(listCard(page).locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(listCard(page).locator(".application-stage")).toHaveText("Proces zakończony");
   await expect(listCard(page)).toContainText("Feedback wystawiony");
   await expect(listCard(page)).not.toContainText("Kolejne kroki");
 
@@ -102,7 +102,7 @@ test("candidate requests feedback and the recruiter handles it from the pending 
   );
   await expect(feedbackRegion(page).getByRole("button", { name: "Wyślij feedback" })).toBeVisible();
   await page.goto(employerList);
-  await expect(listCard(page).locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(listCard(page).locator(".application-stage")).toHaveText("Proces zakończony");
   await expect(listCard(page)).toContainText("Feedback po odrzuceniu");
   await expect(listCard(page)).toContainText("Feedback do wystawienia");
   await expect(listCard(page)).not.toContainText("Kolejne kroki");

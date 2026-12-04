@@ -22,6 +22,7 @@ export function CandidateApplication({ application }: { application: Application
   const confirmRef = useRef<HTMLButtonElement>(null);
   const focusAfter = useRef<"status" | "trigger" | "confirm" | null>(null);
   const company = state.companies.find((item) => item.id === application.companyId);
+  const job = state.jobs.find((item) => item.id === application.jobId);
   const terminal = ["withdrawn", "rejected", "hired"].includes(application.stage);
 
   useLayoutEffect(() => {
@@ -37,6 +38,7 @@ export function CandidateApplication({ application }: { application: Application
         companyName={company?.name ?? ""}
         audience="candidate"
         history={applicationHistory(application, "candidate")}
+        job={job ? { slug: job.slug, published: job.publicationStatus === "published" } : null}
         nextSteps={
           <>
             <NextStepCard key={application.id} application={application} />

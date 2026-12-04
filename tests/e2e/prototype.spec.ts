@@ -165,8 +165,8 @@ test("published job → saved offer/draft → submitted application → employer
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toHaveCount(0);
   await page.goto("/#/app/kandydaci");
   const hiredCard = page.locator(".application-list-card").filter({ hasText: "Anna Kowalska" });
-  await expect(hiredCard.locator(".record-stage")).toHaveText("Zatrudnienie");
-  await expect(hiredCard.locator(".record-stage")).toHaveAttribute("data-stage", "hired");
+  await expect(hiredCard.locator(".application-stage")).toHaveText("Zatrudnienie");
+  await expect(hiredCard.locator(".application-stage")).toHaveAttribute("data-stage", "hired");
   await expect(hiredCard).not.toContainText("Kolejne kroki");
   await choose(page, "Anna Kowalska");
   await page.goto(candidateUrl);
@@ -232,6 +232,32 @@ test("entire application card opens details for candidates and employers", async
   await expect(page).toHaveURL(/\/app\/kandydaci\/application-example$/);
   await expect(page.getByRole("heading", { name: "Marek Nowak", exact: true })).toBeVisible();
 });
+test("candidate application links to the full original job offer", async ({ page }) => {
+  await choose(page, "Marek Nowak");
+  await page.goto("/#/app/aplikacje/application-example");
+  await expect(page.getByText("Marek Nowak · Plain Sight", { exact: true })).toHaveCount(0);
+  const jobLink = page.getByRole("link", {
+    name: "Zobacz pełną treść ogłoszenia",
+    exact: true,
+  });
+  await expect(jobLink).toHaveAttribute("href", "#/oferty/ai-product-manager");
+  await jobLink.click();
+  await expect(page).toHaveURL(/#\/oferty\/ai-product-manager$/);
+  await expect(
+    page.getByRole("heading", { name: "AI Product Manager", exact: true }),
+  ).toBeVisible();
+
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
+  stored.jobs[0].publicationStatus = "hidden";
+  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
+    key: STORAGE_KEY,
+    raw: JSON.stringify(stored),
+  });
+  await page.goto("/#/app/aplikacje/application-example");
+  await page.reload();
+  await expect(page.getByText("Ogłoszenie nie jest już dostępne", { exact: true })).toBeVisible();
+  await expect(jobLink).toHaveCount(0);
+});
 test("missing availability reminder opens the candidate record at its section", async ({
   page,
 }) => {
@@ -267,7 +293,11 @@ test("profile changes do not rewrite a submitted application snapshot", async ({
   await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
   await page.goto("/#/app/aplikacje");
   await page.getByRole("link", { name: "AI Product Manager", exact: true }).click();
-  await expect(page.locator("main")).toContainText("Anna Kowalska");
+  await expect(page.locator("main")).not.toContainText("Nowa Anna");
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app/kandydaci");
+  await expect(page.getByRole("link", { name: "Anna Kowalska", exact: true })).toBeVisible();
+  await expect(page.getByText("Nowa Anna", { exact: true })).toHaveCount(0);
 });
 test("invalid import preserves state, valid import replaces state, reset asks for confirmation", async ({
   page,
@@ -1110,8 +1140,11 @@ test("employer candidate list ranks withdrawn applications last and highlights t
   await expect(cards.nth(1).getByText("Wycofana", { exact: true })).toBeVisible();
   await expect(cards.nth(2).getByText("Wycofana", { exact: true })).toBeVisible();
   await cards.nth(1).getByRole("link", { name: "Anna Kowalska", exact: true }).click();
-  await expect(page.locator(".record-stage")).toHaveText("Wycofana");
-  await expect(page.locator(".record-stage")).toHaveAttribute("data-stage", "withdrawn");
+  await expect(page.locator(".recruiting-header .record-stage")).toHaveText("Wycofana");
+  await expect(page.locator(".recruiting-header .record-stage")).toHaveAttribute(
+    "data-stage",
+    "withdrawn",
+  );
 });
 
 test("candidate snapshot supports custom CV and long content at desktop and mobile widths", async ({

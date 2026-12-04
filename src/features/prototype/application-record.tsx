@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { Link } from "react-router";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
@@ -18,6 +19,7 @@ export function ApplicationRecord({
   companyName,
   audience,
   history,
+  job,
   statusRef,
   children,
   footer,
@@ -40,6 +42,7 @@ export function ApplicationRecord({
   companyName: string;
   audience: "candidate" | "employer";
   history: ApplicationHistoryItem[];
+  job?: { slug: string; published: boolean } | null;
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
@@ -47,7 +50,6 @@ export function ApplicationRecord({
 }) {
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
-  const context = candidate ? application.candidateName : application.jobTitle;
   const status = applicationStatus(application);
   const submitted = history[0];
   return (
@@ -62,9 +64,19 @@ export function ApplicationRecord({
         </nav>
         <h1>{title}</h1>
         <div className="record-meta">
-          <span>
-            {context} · {companyName}
-          </span>
+          {candidate ? (
+            job?.published ? (
+              <Link className="record-job-link" to={`/oferty/${job.slug}`}>
+                Zobacz pełną treść ogłoszenia <span aria-hidden="true">→</span>
+              </Link>
+            ) : (
+              <span className="record-caption">Ogłoszenie nie jest już dostępne</span>
+            )
+          ) : (
+            <span>
+              {application.jobTitle} · {companyName}
+            </span>
+          )}
           <span className="record-stage" data-stage={status} tabIndex={-1} ref={statusRef}>
             {applicationStatusLabels[status]}
           </span>

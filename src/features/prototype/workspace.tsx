@@ -496,7 +496,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                         : state.companies.find((x) => x.id === a.companyId)?.name}
                     </p>
                     <p>
-                      <span className="record-stage" data-stage={status}>
+                      <span className="application-stage" data-stage={status}>
                         {applicationStatusLabels[status]}
                       </span>
                     </p>
