@@ -1,14 +1,16 @@
 import { z } from "zod";
 
 export const publicCommentSchema = z.string().trim().max(2000);
-export const nextStepKinds = ["interview", "feedback", "technical"] as const;
+export const nextStepKinds = ["contact", "interview", "feedback", "technical"] as const;
 export const nextStepLabels = {
+  contact: "Próba kontaktu",
   interview: "Pierwsza rozmowa",
   feedback: "Przekazanie feedbacku",
   technical: "Ewaluacja techniczna",
 };
 const customNextStepLabelSchema = z.string().trim().min(1).max(100);
 export const nextStepSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("contact"), scheduledFor: z.iso.datetime().nullable() }),
   z.object({ kind: z.literal("interview"), scheduledFor: z.iso.datetime().nullable() }),
   z.object({ kind: z.literal("technical"), scheduledFor: z.iso.datetime().nullable() }),
   z.object({ kind: z.literal("feedback"), scheduledFor: z.iso.date().nullable() }),

@@ -406,7 +406,11 @@ export function NextStepCard({
                 <div className="next-step-datetime">
                   <div>
                     <label htmlFor={`${id}-date`}>
-                      {kind === "custom" ? "Data" : "Data spotkania"}{" "}
+                      {kind === "custom"
+                        ? "Data"
+                        : kind === "contact"
+                          ? "Data kontaktu"
+                          : "Data spotkania"}{" "}
                       <span className="record-caption">(opcjonalnie)</span>
                     </label>
                     <Input

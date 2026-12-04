@@ -122,6 +122,23 @@ describe("next step planning and public history", () => {
     expect(candidate.at(-1)?.publicComment).toBe("Szczegóły wysłane mailem.");
     expect(stateSchema.safeParse(state).success).toBe(true);
   });
+  it("plans a contact attempt with a Polish date and time", () => {
+    const contact: NextStep = {
+      kind: "contact",
+      scheduledFor: "2026-11-18T08:30:00.000Z",
+    };
+    const state = plan(employer(), contact, "Spróbujemy się połączyć.");
+    expect(state.applications[0].nextStep).toEqual(contact);
+    expect(nextStepLabel(contact)).toBe("Próba kontaktu");
+    expect(formatNextStepDate(contact)).toContain("09:30");
+    expect(parseState(serializeState(state)).applications[0].nextStep).toEqual(contact);
+    expect(applicationHistory(state.applications[0], "candidate").at(-1)?.details).toContain(
+      "Próba kontaktu",
+    );
+    expect(nextStepSchema.safeParse({ kind: "contact", scheduledFor: "2026-11-18" }).success).toBe(
+      false,
+    );
+  });
   it("trims custom names and rejects empty or overlong ones", () => {
     const state = plan(employer(), { kind: "custom", label: "  Zadanie  ", scheduledFor: null });
     expect(state.applications[0].nextStep).toEqual({

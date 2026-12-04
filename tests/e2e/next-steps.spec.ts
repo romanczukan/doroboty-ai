@@ -210,6 +210,31 @@ test("recruiter can only cancel an unchanged next-step edit", async ({ page }) =
   ).toBe(updatesBefore);
 });
 
+test("recruiter plans a contact attempt with its own date label", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska", employerUrl);
+  await card(page).getByRole("button", { name: "Ustal kolejny krok" }).click();
+  await selectStep(page, card(page), "Próba kontaktu");
+  const contactDate = card(page).getByLabel("Data kontaktu", { exact: false });
+  await expect(contactDate).toBeVisible();
+  await contactDate.fill("2027-03-10");
+  await pickTime(page, card(page), "10", "00");
+  await card(page).getByRole("button", { name: "Zapisz i przekaż kandydatowi" }).click();
+  await expect(card(page)).toContainText("Próba kontaktu");
+  await expect(card(page)).toContainText("10 marca 2027");
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).applications[0].nextStep,
+      STORAGE_KEY,
+    ),
+  ).toMatchObject({ kind: "contact", scheduledFor: "2027-03-10T09:00:00.000Z" });
+
+  await choose(page, "Marek Nowak", candidateUrl);
+  await expect(card(page)).toContainText("Próba kontaktu");
+  await expect(card(page)).toContainText("10 marca 2027");
+  await expect(card(page)).toContainText("10:00");
+  await expect(card(page).getByRole("button")).toHaveCount(0);
+});
+
 test("recruiter adds a custom next step and editing keeps its public name", async ({ page }) => {
   await choose(page, "Karolina Wiśniewska", employerUrl);
   await page
