@@ -2,11 +2,13 @@
 
 # Notes z atramentem
 
-Dokumentacja dla designerów · v1 do oceny · 10 listopada 2026 · DoRoboty.ai, prototyp lokalny
+Dokumentacja dla designerów · v1.1 do oceny · 4 grudnia 2026 · DoRoboty.ai, prototyp lokalny
 
 Aktualny interfejs opisany na podstawie ekranów, wycinków oraz jawnie oznaczonych adnotacji implementacji. 30 rodzin komponentów, 44 ekrany, 37 wycinków. To zapis roboczej iteracji, nie zatwierdzone wydanie biblioteki.
 
-Najważniejsze decyzje: jasny papier i ciemniejszy beż tła, cienki atramentowy kontur, brązowe nagłówki, żółte zaznaczenia, IBM Plex Serif we wszystkich rolach tekstu i spójny szkicowy drwal. Stylizacja zachowuje istniejącą treść produktu.
+**v1.1 (4.12.2026):** aktualizacja C20 i C21 po zmianie hierarchii kolorów aplikacji. Pozostałe rodziny pozostają zapisem v1 z 10.11.2026.
+
+Najważniejsze decyzje: jasny papier i ciemniejszy beż tła, cienki atramentowy kontur, brązowe nagłówki, IBM Plex Serif we wszystkich rolach tekstu i spójny szkicowy drwal. Żółty oznacza aktywną nawigację i niezakończoną akcję; etap i Match Score są neutralnymi faktami z małą kropką. Stylizacja zachowuje istniejącą treść produktu.
 
 [Pełna wersja Markdown](components.md)
 
@@ -68,7 +70,7 @@ Bazą jest niezacommitowany stan roboczy przy HEAD 81682a81c186e9065ec8fab4d7bd3
 
 [P/[A05](#A05)] Tło #E8DDCE: hero ofert, metodologia, wybór osoby oraz obszary /app i /aplikuj. Nawigacja i karty pozostają #FFFDF8. Alias --gui-surface-hero wskazuje na --gui-surface-shaded. Papier #FAF6EE pozostaje bazowym canvas; nie każdy widok publiczny jest zacieniony ([S01](evidence/S01.jpg), [S03](evidence/S03.jpg), [S11](evidence/S11.jpg), [S16](evidence/S16.jpg), [S28](evidence/S28.jpg)).
 
-[[A01](#A01)] Kolory procesu: score #FF6B79, #FFB15C, #FFE45B, #00C853 według pasma [C21](#C21). Błąd/destrukcja #FC032D; sukces #00906C. To inne role niż żółty wybór. Paleta neutralna ma historyczne aliasy i przezroczystości; poniższe tokeny kart zapisują ich rzeczywiste wartości, bez proponowanej migracji.
+[[A01](#A01)] Kolory procesu: score #FF6B79, #FFB15C, #FFE45B, #00C853 według pasma [C21](#C21), używane wyłącznie w małej kropce chipu. Etap ma neutralną powierzchnię i kropkę statusu. Błąd/destrukcja #FC032D; sukces #00906C. Żółty jest zarezerwowany dla aktywnej nawigacji i niezakończonej akcji, nie dla etapu ani score. Paleta neutralna ma historyczne aliasy i przezroczystości; poniższe tokeny kart zapisują ich rzeczywiste wartości, bez proponowanej migracji.
 
 <a id="typography"></a>
 
@@ -274,8 +276,8 @@ Próbka kroju: Dobra robota. Z AI w środku. Zażółć gęślą jaźń · 22 00
 | [C17](#C17) | Powierzchnie, panele i układ formularza | Kompozycja   | [S03](evidence/S03.jpg), [S11](evidence/S11.jpg), [S18](evidence/S18.jpg), [S28](evidence/S28.jpg), [S41](evidence/S41.jpg), [S43](evidence/S43.jpg) |
 | [C18](#C18) | Podsumowanie liczbowe                   | Kompozycja   | [S16](evidence/S16.jpg)                                                                                                                              |
 | [C19](#C19) | Karta wyboru osoby i roli               | Kompozycja   | [S12](evidence/S12.jpg)                                                                                                                              |
-| [C20](#C20) | Wiersz aplikacji lub kandydatury        | Proces       | [S23](evidence/S23.jpg), [S24](evidence/S24.jpg), [S37](evidence/S37.jpg)                                                                            |
-| [C21](#C21) | Etap, Match Score i badge               | Proces       | [S23](evidence/S23.jpg), [S25](evidence/S25.jpg), [S38](evidence/S38.jpg), [S39](evidence/S39.jpg)                                                   |
+| [C20](#C20) | Wiersz aplikacji lub kandydatury        | Proces       | [S23](evidence/S23.jpg), [S24](evidence/S24.jpg), [S25](evidence/S25.jpg), [S37](evidence/S37.jpg)                                                   |
+| [C21](#C21) | Etap, Match Score i badge               | Proces       | [S23](evidence/S23.jpg), [S25](evidence/S25.jpg), [S37](evidence/S37.jpg), [E24](evidence/E24.jpg)                                                   |
 | [C22](#C22) | Arkusz rekordu i zakładki               | Proces       | [S25](evidence/S25.jpg), [S26](evidence/S26.jpg), [S27](evidence/S27.jpg), [S38](evidence/S38.jpg), [S40](evidence/S40.jpg)                          |
 | [C23](#C23) | Załącznik CV i podgląd                  | Proces       | [S26](evidence/S26.jpg), [S27](evidence/S27.jpg), [S28](evidence/S28.jpg)                                                                            |
 | [C24](#C24) | Historia i podsumowanie procesu         | Proces       | [S25](evidence/S25.jpg), [S38](evidence/S38.jpg), [S39](evidence/S39.jpg)                                                                            |
@@ -2390,26 +2392,31 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 ### 1. Cel i wybór
 
-[P] Umożliwia przegląd i otwarcie konkretnej aplikacji. [R] Nie myl wiersza procesu z kartą publicznej oferty [C11](#C11).
+[P] Umożliwia przegląd i otwarcie konkretnej aplikacji. [R] Nie myl wiersza procesu z kartą publicznej oferty [C11](#C11). Wiersz pokazuje fakty procesu i tylko te akcje, które wynikają z bieżącego stanu.
 
 <a id="C20-2"></a>
 
 ### 2. Anatomia
 
-| Część             | Obecność          | Znaczenie                                        |
-| ----------------- | ----------------- | ------------------------------------------------ |
-| Tożsamość rekordu | Stała             | Kandydat: rola i firma; rekruter: osoba i rola.  |
-| Etap              | Widoczny          | Stan aplikacji w tekście.                        |
-| Match Score       | Widoczny w próbce | Nieinteraktywna etykieta procentowa [C21](#C21). |
+| Część                  | Obecność         | Znaczenie                                                             |
+| ---------------------- | ---------------- | --------------------------------------------------------------------- |
+| Tożsamość rekordu      | Stała            | Kandydat: rola i firma; rekruter: osoba i rola.                       |
+| Etap                   | Widoczny         | Neutralny badge z etykietą i małą kropką [C21](#C21).                 |
+| Match Score            | Widoczny         | Neutralny chip z liczbą i kropką pasma [C21](#C21).                   |
+| Panel kolejnych kroków | Zależny od stanu | Termin lub brak ustaleń; bez własnej ramki w liście.                  |
+| Panel feedbacku        | Dla odrzuconych  | Status prośby lub wystawionego feedbacku; bez własnej ramki w liście. |
+| Akcja gotowości        | Warunkowa        | Spokojny wiersz „Pomóż rekruterowi…” tylko przy braku gotowości.      |
 
 <a id="C20-3"></a>
 
 ### 3. Warianty, rozmiary i stany
 
-| Oś        | Wartości / kombinacja | Różnica                                       | Dowód / granica                                       |
-| --------- | --------------------- | --------------------------------------------- | ----------------------------------------------------- |
-| Odbiorca  | Kandydat / rekruter   | Inna tożsamość główna i etykieta wyszukiwania | [P] [S23](evidence/S23.jpg), [S37](evidence/S37.jpg). |
-| Szerokość | Desktop / mobile      | Zawijanie i układ pionowy                     | [P] [S23](evidence/S23.jpg)–[S24](evidence/S24.jpg).  |
+| Oś        | Wartości / kombinacja                        | Różnica                                             | Dowód / granica                                                       |
+| --------- | -------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
+| Odbiorca  | Kandydat / rekruter                          | Inna tożsamość główna, opis i etykieta wyszukiwania | [P] [S23](evidence/S23.jpg), [S37](evidence/S37.jpg).                 |
+| Szerokość | Desktop / mobile                             | Dwie kolumny z pionową linią / jedna kolumna        | [P] [S23](evidence/S23.jpg)–[S24](evidence/S24.jpg).                  |
+| Stan      | Aktywny / zatrudniony / odrzucony / wycofany | Neutralny badge; kropka zmienia kolor               | [P] [S23](evidence/S23.jpg), [S25](evidence/S25.jpg); terminalne [T]. |
+| Akcja     | Kolejny krok / feedback / gotowość           | Żółty tylko dla niezakończonej akcji                | [P] [S23](evidence/S23.jpg), [S37](evidence/S37.jpg).                 |
 
 <a id="C20-4"></a>
 
@@ -2417,46 +2424,53 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 [R] Model do konfiguracji projektu, nie deklaracja gotowego API lub komponentu Figma.
 
-| Właściwość | Typ / pochodzenie    | Wartości                  | Domyślność         | Zależność                           |
-| ---------- | -------------------- | ------------------------- | ------------------ | ----------------------------------- |
-| Rekord     | dane [R]             | Osoba, rola, firma, etap  | Wynika z aplikacji | Nie odtwarza karty oferty.          |
-| Ocena      | liczba [[A04](#A04)] | 72% w głównym przykładzie | Syntetyczna        | Nie jest rekomendacją zatrudnienia. |
-| Przejście  | adres [R]            | Szczegóły aplikacji       | Zależne od rekordu | Cały cel ma rozpoznawalną nazwę.    |
+| Właściwość          | Typ / pochodzenie    | Wartości                    | Domyślność          | Zależność                                 |
+| ------------------- | -------------------- | --------------------------- | ------------------- | ----------------------------------------- |
+| Rekord              | dane [R]             | Osoba, rola, firma, etap    | Wynika z aplikacji  | Nie odtwarza karty oferty.                |
+| Etap                | enum [[A04](#A04)]   | Aktywny / terminalny        | Wynika z procesu    | Etykieta tekstowa jest obowiązkowa.       |
+| Ocena               | liczba [[A04](#A04)] | 0–100                       | Wartość syntetyczna | Nie jest rekomendacją zatrudnienia.       |
+| Niezakończona akcja | boolean              | Krok, feedback lub gotowość | Wynika z rekordu    | Tylko ten stan dostaje żółte wypełnienie. |
+| Przejście           | adres [R]            | Szczegóły aplikacji         | Zależne od rekordu  | Cały cel ma rozpoznawalną nazwę.          |
 
 <a id="C20-5"></a>
 
 ### 5. Tokeny i style
 
-| Token [A01]        | Deklaracja           | Rozwiązana wartość |
-| ------------------ | -------------------- | ------------------ |
-| --gui-surface      | var(--gui-neutral-2) | #fffdf8            |
-| --gui-edge         | #171411              | #171411            |
-| --gui-radius-m     | 10px                 | 10px               |
-| --gui-match-yellow | #ffe45b              | #ffe45b            |
+| Token [A01]               | Deklaracja | Rozwiązana wartość |
+| ------------------------- | ---------- | ------------------ |
+| --gui-surface             | #fffdf8    | #fffdf8            |
+| --gui-surface-muted       | #f2ede4    | #f2ede4            |
+| --gui-line                | #c5bdb1    | #c5bdb1            |
+| --gui-text                | #171411    | #171411            |
+| --gui-brand               | #71472e    | #71472e            |
+| --gui-color-1-transparent | #fbefbd    | #fbefbd            |
+| --gui-radius-m            | 10px       | 10px               |
 
-[P] Udokumentowany tryb: jasny. Brak źródła wizualnego dla dark/high contrast jako osobnych wariantów. Konkretne użycie koloru zależy od części opisanych powyżej.
+[P] Udokumentowany tryb: jasny. Brak źródła wizualnego dla dark/high contrast jako osobnych wariantów. Żółty jest zarezerwowany dla aktywnej nawigacji i niezakończonej akcji; etap, score i komunikat sukcesu pozostają neutralne.
 
 <a id="C20-6"></a>
 
 ### 6. Wymiary, odstępy i układ
 
-| Element | Kontekst  | Reguła                          | Pochodzenie                                       |
-| ------- | --------- | ------------------------------- | ------------------------------------------------- |
-| Desktop | Układ     | Treść po lewej, score po prawej | [P] [S23](evidence/S23.jpg).                      |
-| Mobile  | Zawartość | Zawijana w dostępnej szerokości | [P] [S24](evidence/S24.jpg).                      |
-| Lista   | Odstęp    | Powtarzalny rytm kart           | [P] Bez sztywnej wysokości dla wszystkich danych. |
+| Element       | Kontekst | Reguła                                                  | Pochodzenie                              |
+| ------------- | -------- | ------------------------------------------------------- | ---------------------------------------- |
+| Karta         | Desktop  | Treść po lewej, fakty i akcje po prawej                 | [P] [S23](evidence/S23.jpg).             |
+| Pionowa linia | Desktop  | Jedna linia w prawej kolumnie, startuje pod Match Score | [P] [S23](evidence/S23.jpg).             |
+| Panele        | Desktop  | Bez własnych ramek, tła i paddingu; odstęp 16 px        | [P] [S23](evidence/S23.jpg).             |
+| Mobile        | <=767 px | Jedna kolumna, bez pionowej linii                       | [P] [S24](evidence/S24.jpg).             |
+| Gotowość      | Oba      | Wiersz linku, minimum 24 px wysokości, bez wypełnienia  | [P] [S23](evidence/S23.jpg); target [T]. |
 
 <a id="C20-7"></a>
 
 ### 7. Typografia
 
-[P] Tytuł/imię bold, firma spokojniejsza, etap zwykłym tekstem. Wszystko IBM Plex Serif; score ma mocną etykietę.
+[P] Tytuł/imię bold, firma spokojniejsza, etap semibold, Match Score regularny. Wszystko IBM Plex Serif. Nagłówek panelu jest brązowy, treść panelu ma 14 px i spokojniejszą wagę niż tytuł rekordu.
 
 <a id="C20-8"></a>
 
 ### 8. Zachowanie i treść
 
-[[A04](#A04)] Otwarcie pokazuje rekord w kontekście danej roli. Wyszukiwanie [C02](#C02) filtruje lokalnie osobę i stanowisko. [P] Lista kandydata nie pokazuje obecnie daty ani następnego kroku; data i historia są w detalu; osobny następny krok nie jest tam wyszczególniony.
+[[A04](#A04)] Otwarcie pokazuje rekord w kontekście danej roli. Wyszukiwanie [C02](#C02) filtruje lokalnie osobę i stanowisko. Lista kandydata pokazuje etap, Match Score, panel kolejnych kroków lub feedbacku oraz akcję gotowości; rekruter widzi osobę, rolę, opis i feedback. Stan terminalny nie pokazuje akcji procesu. Kolor nigdy nie jest jedynym nośnikiem znaczenia.
 
 [R/T] Zachowaj polskie znaki i pełne znaczenie etykiet; sprawdź dłuższy tekst oraz zawijanie. Dodatkowe języki i RTL nie są potwierdzonymi wariantami.
 
@@ -2464,10 +2478,11 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 ### 9. Używaj / unikaj
 
-| Używaj                             | Unikaj                           | Powód                                            |
-| ---------------------------------- | -------------------------------- | ------------------------------------------------ |
-| Jawny etap słowami                 | Sam kolor bez nazwy              | [R] Znaczenie pozostaje czytelne.                |
-| Oddziel score od decyzji rekrutera | Score jako przycisk „zaakceptuj” | [R] Nieinteraktywna informacja nie jest decyzją. |
+| Używaj                                  | Unikaj                                         | Powód                                                    |
+| --------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Jawnego etapu i neutralnego badge'a     | Żółtego wypełnienia etapu lub score            | [R] Kolor ma jedno znaczenie, tekst pozostaje nośnikiem. |
+| Żółtego tylko przy niezakończonej akcji | Kilku żółtych elementów konkurujących w karcie | [R] Użytkownik wie, co wymaga działania.                 |
+| Jednej pionowej linii w prawej kolumnie | Panelu w panelu z pełnym obramowaniem          | [R] Mniej zagnieżdżeń, spokojniejszy odczyt.             |
 
 <a id="C20-10"></a>
 
@@ -2477,14 +2492,16 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 | --------------- | ------------------------------------------------------------------------------------- |
 | Cel             | [R/T] Nazwa otwieranej aplikacji i programowe znaczenie etapu ([A11-N](#A11-N)).      |
 | Kontekst danych | [T] Sprawdź odczyt osoby, roli i wyniku bez polegania na położeniu ([A11-K](#A11-K)). |
+| Akcja gotowości | [P/T] Link ma minimum 24 px wysokości i widoczny focus; nie jest tylko ikoną.         |
+| Kolor           | [R/T] Kropki są dodatkiem; etykiety tekstowe muszą wystarczyć bez rozróżniania barw.  |
 
 <a id="C20-11"></a>
 
 ### 11. Źródła i pytania
 
-Źródła bieżące: [S23](evidence/S23.jpg), [S24](evidence/S24.jpg), [S37](evidence/S37.jpg); wycinek [E21](evidence/E21.jpg) pochodzi z [S23](evidence/S23.jpg). Adnotacje [A01](#A01)–[A06](#A06) są pomocnicze; nie rozszerzają automatycznie wizualnej macierzy stanów.
+Źródła bieżące: [S23](evidence/S23.jpg), [S24](evidence/S24.jpg), [S25](evidence/S25.jpg), [S37](evidence/S37.jpg); wycinek [E21](evidence/E21.jpg) pochodzi z [S23](evidence/S23.jpg). Adnotacje [A01](#A01)–[A06](#A06) są pomocnicze; nie rozszerzają automatycznie wizualnej macierzy stanów.
 
-[R] Do rozważenia data na liście i jawny następny krok procesu. [?] Brak wizualnej listy wielu długich rekordów na mobile.
+[R] Do potwierdzenia pozostaje pełny katalog stanów terminalnych na zrzutach oraz lista wielu długich rekordów na mobile.
 
 <a id="C21"></a>
 
@@ -2498,27 +2515,29 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 ### 1. Cel i wybór
 
-[P] Nazywa etap i podaje syntetyczne dopasowanie. [R] Rozdziel stan procesu od obliczenia: etap opisuje zdarzenie, score jest faktem demonstracyjnym.
+[P] Nazywa etap i podaje syntetyczne dopasowanie. [R] Rozdziel stan procesu od obliczenia: etap opisuje zdarzenie, score jest faktem demonstracyjnym. Oba są neutralnymi elementami; żółty oznacza wyłącznie niezakończoną akcję, nie etap ani wynik.
 
 <a id="C21-2"></a>
 
 ### 2. Anatomia
 
-| Część        | Obecność           | Znaczenie                                        |
-| ------------ | ------------------ | ------------------------------------------------ |
-| Etykieta     | Stała              | Tekst etapu albo „Match Score: 72%”.             |
-| Powierzchnia | Zależna od rodzaju | Żółty przykład score; inna spokojna forma etapu. |
-| Wartość      | Dla score          | Liczba i znak procentu.                          |
+| Część        | Obecność  | Znaczenie                                                                 |
+| ------------ | --------- | ------------------------------------------------------------------------- |
+| Etykieta     | Stała     | Tekst etapu albo „Match Score: 72%”.                                      |
+| Powierzchnia | Neutralna | `--gui-surface-muted` i cienki obrys `--gui-line`; bez pełnego tintu.     |
+| Kropka       | Stała     | 6 px; kolor etapu albo pasma score. Dodatek, nie jedyny nośnik znaczenia. |
+| Badge akcji  | Warunkowy | Żółty tylko dla „Do uzupełnienia” lub „Poproszono o feedback”.            |
 
 <a id="C21-3"></a>
 
 ### 3. Warianty, rozmiary i stany
 
-| Oś     | Wartości / kombinacja       | Różnica                                                    | Dowód / granica                                                |
-| ------ | --------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| Rodzaj | Etap / score / ogólny badge | Różna treść i rola                                         | [P] [S25](evidence/S25.jpg), [S38](evidence/S38.jpg).          |
-| Etap   | Wysłana / W przeglądzie     | Przed i po zmianie                                         | [P] [S25](evidence/S25.jpg), [S39](evidence/S39.jpg).          |
-| Score  | Cztery pasma                | <40 czerwone, 40–59 pomarańczowe, 60–79 żółte, ≥80 zielone | [[A01](#A01),[A04](#A04)]; wizualnie potwierdzone głównie 72%. |
+| Oś     | Wartości / kombinacja                                        | Różnica                                                     | Dowód / granica                                       |
+| ------ | ------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------- |
+| Rodzaj | Etap / score / badge akcji                                   | Różna treść i rola                                          | [P] [S23](evidence/S23.jpg), [S25](evidence/S25.jpg). |
+| Etap   | Wysłana / w procesie / zatrudnienie / odrzucenie / wycofanie | Etykieta + kropka; neutralna powierzchnia                   | [P] [S23](evidence/S23.jpg); terminalne [T].          |
+| Score  | Cztery pasma                                                 | <40 czerwone, 40–59 pomarańczowe, 60–79 żółte, >=80 zielone | [[A01](#A01),[A04](#A04)]; kolor tylko w kropce.      |
+| Akcja  | Brak / krok / feedback                                       | Żółte wypełnienie i ciemniejsza etykieta                    | [P] [S23](evidence/S23.jpg), [S37](evidence/S37.jpg). |
 
 <a id="C21-4"></a>
 
@@ -2526,49 +2545,57 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 [R] Model do konfiguracji projektu, nie deklaracja gotowego API lub komponentu Figma.
 
-| Właściwość | Typ / pochodzenie        | Wartości                     | Domyślność          | Zależność                                         |
-| ---------- | ------------------------ | ---------------------------- | ------------------- | ------------------------------------------------- |
-| Etap       | tekst/enum [[A04](#A04)] | Zależny od procesu           | Wynika z aplikacji  | Nie traktuj jako lokalnego stylu dowolnej treści. |
-| Score      | liczba [[A04](#A04)]     | 72 w próbce                  | Wartość syntetyczna | Nie interaktywny i nie rozstrzyga zatrudnienia.   |
-| Pasmo      | pochodne [[A04](#A04)]   | Czerwony/orange/yellow/green | Zależne od liczby   | Nie ustawiaj niezależnie od wartości.             |
+| Właściwość | Typ / pochodzenie        | Wartości                      | Domyślność          | Zależność                                         |
+| ---------- | ------------------------ | ----------------------------- | ------------------- | ------------------------------------------------- |
+| Etap       | tekst/enum [[A04](#A04)] | Zależny od procesu            | Wynika z aplikacji  | Nie traktuj jako lokalnego stylu dowolnej treści. |
+| Score      | liczba [[A04](#A04)]     | 0–100                         | Wartość syntetyczna | Nie interaktywny i nie rozstrzyga zatrudnienia.   |
+| Pasmo      | pochodne [[A04](#A04)]   | Czerwony/orange/yellow/green  | Zależne od liczby   | Nie ustawiaj niezależnie od wartości.             |
+| Akcja      | boolean                  | Krok/feedback do uzupełnienia | Wynika z rekordu    | Tylko ten stan dostaje żółte wypełnienie.         |
 
 <a id="C21-5"></a>
 
 ### 5. Tokeny i style
 
-| Token [A01]        | Deklaracja            | Rozwiązana wartość |
-| ------------------ | --------------------- | ------------------ |
-| --gui-match-red    | #ff6b79               | #ff6b79            |
-| --gui-match-orange | #ffb15c               | #ffb15c            |
-| --gui-match-yellow | #ffe45b               | #ffe45b            |
-| --gui-match-green  | #00c853               | #00c853            |
-| --gui-text         | var(--gui-neutral-10) | #171411            |
+| Token [A01]               | Deklaracja            | Rozwiązana wartość |
+| ------------------------- | --------------------- | ------------------ |
+| --gui-surface-muted       | #f2ede4               | #f2ede4            |
+| --gui-line                | #c5bdb1               | #c5bdb1            |
+| --gui-text                | var(--gui-neutral-10) | #171411            |
+| --gui-text-muted          | #665a50               | #665a50            |
+| --gui-success             | #00906c               | #00906c            |
+| --gui-error               | #fc032d               | #fc032d            |
+| --gui-match-red           | #ff6b79               | #ff6b79            |
+| --gui-match-orange        | #ffb15c               | #ffb15c            |
+| --gui-match-yellow        | #ffe45b               | #ffe45b            |
+| --gui-match-green         | #00c853               | #00c853            |
+| --gui-color-1-transparent | #fbefbd               | #fbefbd            |
+| --gui-brand               | #71472e               | #71472e            |
 
-[P] Udokumentowany tryb: jasny. Brak źródła wizualnego dla dark/high contrast jako osobnych wariantów. Konkretne użycie koloru zależy od części opisanych powyżej.
+[P] Udokumentowany tryb: jasny. Pasma score i kolory terminalne są używane w kropkach; nie wypełniają całego chipu. Konkretne użycie koloru zależy od części opisanych powyżej.
 
 <a id="C21-6"></a>
 
 ### 6. Wymiary, odstępy i układ
 
-| Element       | Kontekst   | Reguła                                  | Pochodzenie                                           |
-| ------------- | ---------- | --------------------------------------- | ----------------------------------------------------- |
-| Forma         | Score      | Dopasowana do etykiety, nie pełna karta | [P] [E24](evidence/E24.jpg).                          |
-| Położenie     | Rekord     | Obok etapu albo w podsumowaniu          | [P] [S25](evidence/S25.jpg), [S38](evidence/S38.jpg). |
-| Skrajna treść | Długi etap | Powinna się zawijać                     | [R/T] Nie pokazano pełnego katalogu.                  |
-
-[[A02](#A02)] Próbka z [S23](evidence/S23.jpg), selektor roli „score”: 136.02×26.8 CSS px; padding 3px 12px; gap normal; radius 8px. Nie jest to limit wszystkich wariantów tej rodziny.
+| Element       | Kontekst   | Reguła                                         | Pochodzenie                                           |
+| ------------- | ---------- | ---------------------------------------------- | ----------------------------------------------------- |
+| Etap          | Chip       | padding 3 px 12 px, kropka 6 px, gap 7 px      | [P] [E24](evidence/E24.jpg).                          |
+| Score         | Chip       | ten sam rytm co etap; liczba pozostaje tekstem | [P] [E24](evidence/E24.jpg).                          |
+| Badge         | Akcja      | padding 4 px 9 px, radius 5 px                 | [P] [S23](evidence/S23.jpg).                          |
+| Położenie     | Rekord     | Obok etapu albo w podsumowaniu                 | [P] [S25](evidence/S25.jpg), [S37](evidence/S37.jpg). |
+| Skrajna treść | Długi etap | Powinna się zawijać                            | [R/T] Nie pokazano pełnego katalogu.                  |
 
 <a id="C21-7"></a>
 
 ### 7. Typografia
 
-[P] Serif, czytelna etykieta tekstowa i wyższa waga score. Wspólne badge nie dziedziczą automatycznie wszystkich wymiarów Match Score.
+[P] Serif. Etap ma wagę 600, Match Score 13 px i wagę 400, badge akcji 12 px. Etykiety tekstowe są pełne; kropka nie zastępuje nazwy etapu ani liczby.
 
 <a id="C21-8"></a>
 
 ### 8. Zachowanie i treść
 
-[[A04](#A04)] Kolor score wynika z pasma, etap z operacji domenowej. Zmiana etapu może dopisać zdarzenie do historii [C24](#C24). [R] Nie przypisuj moralnej lub prawnej oceny osobie na podstawie koloru.
+[[A04](#A04)] Kolor kropki score wynika z pasma, etap z operacji domenowej. Zmiana etapu może dopisać zdarzenie do historii [C24](#C24). [R] Nie przypisuj moralnej lub prawnej oceny osobie na podstawie koloru. Żółty badge pojawia się tylko wtedy, gdy istnieje realna akcja do wykonania.
 
 [R/T] Zachowaj polskie znaki i pełne znaczenie etykiet; sprawdź dłuższy tekst oraz zawijanie. Dodatkowe języki i RTL nie są potwierdzonymi wariantami.
 
@@ -2576,27 +2603,30 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 ### 9. Używaj / unikaj
 
-| Używaj                        | Unikaj                                 | Powód                                    |
-| ----------------------------- | -------------------------------------- | ---------------------------------------- |
-| Nazwa + procent               | Sam zielony/czerwony znaczek           | [R] Wynik musi być zrozumiały bez barwy. |
-| Wyjaśnij syntetyczność wyniku | Traktuj go jako wiarygodną selekcję AI | [R] Prototyp nie dowodzi jakości modelu. |
+| Używaj                                   | Unikaj                                      | Powód                              |
+| ---------------------------------------- | ------------------------------------------- | ---------------------------------- |
+| Neutralnego chipu z kropką i tekstem     | Pełnego żółtego lub zielonego wypełnienia   | [R] Fakty nie konkurują z akcjami. |
+| Żółtego wyłącznie dla akcji do wykonania | Żółtego etapu, score lub komunikatu sukcesu | [R] Żółty ma jedno znaczenie.      |
+| Etykiety „Aplikacja wysłana” itd.        | Koloru jako jedynego nośnika stanu          | [R] Znaczenie pozostaje czytelne.  |
 
 <a id="C21-10"></a>
 
 ### 10. Dostępność
 
-| Obszar    | Wymaganie / dowód / test                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------- |
-| Kolor     | [R/T] 1.4.1 A; każda wartość ma tekst. Kontrast wszystkich pasm wymaga osobnego sprawdzenia ([A11-C](#A11-C)). |
-| Semantyka | [R/T] Bez roli button i bez focusu dla nieinteraktywnego score ([A11-N](#A11-N)).                              |
+| Obszar      | Wymaganie / dowód / test                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Etykieta    | [R/T] Etap i score mają pełny tekst; kropka jest dekoracyjna.                                |
+| Kontrast    | [R/T] Kropki pasm i stanów są ciemniejsze od źródłowych tintów; nie polegaj tylko na barwie. |
+| Status      | [T] Ważny wynik bez przejęcia focusu ogłaszaj adekwatną live region/status.                  |
+| Długi tekst | [T] Sprawdź zawijanie etapu i badge'a przy 320 px i powiększeniu.                            |
 
 <a id="C21-11"></a>
 
 ### 11. Źródła i pytania
 
-Źródła bieżące: [S23](evidence/S23.jpg), [S25](evidence/S25.jpg), [S38](evidence/S38.jpg), [S39](evidence/S39.jpg); wycinek [E24](evidence/E24.jpg) pochodzi z [S25](evidence/S25.jpg). Adnotacje [A01](#A01)–[A06](#A06) są pomocnicze; nie rozszerzają automatycznie wizualnej macierzy stanów.
+Źródła bieżące: [S23](evidence/S23.jpg), [S25](evidence/S25.jpg), [S37](evidence/S37.jpg); wycinek [E24](evidence/E24.jpg) pochodzi z [S25](evidence/S25.jpg). Starsze kadry historii etapu pozostają zapisem poprzedniego wyglądu, nie bieżącym wzorcem koloru.
 
-[?] Brak osobnej planszy czterech pasm i pełnego słownika etapów. [?] Nie ustalono objaśnienia metody wyliczania wyniku w docelowym produkcie.
+[R] Do potwierdzenia: pełny zestaw stanów terminalnych na zrzutach, skrajnie długie etykiety i zachowanie przy powiększeniu.
 
 <a id="C22"></a>
 
@@ -3596,16 +3626,16 @@ Każda karta ma jedenaście obszarów. Tabela wariantów zapisuje zaobserwowane 
 
 ## Otwarte decyzje i zalecana kolejność przeglądu
 
-| ID                | Kwestia                      | Stan / następny krok                                                                                                                                                                |
-| ----------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Q01](#questions) | Akceptacja kierunku          | [?] Zatwierdzić v1 lub wskazać poprawki. Aktualna wersja pozostaje robocza.                                                                                                         |
-| [Q02](#questions) | Bardzo długi tytuł na mobile | [P/R] [S35](evidence/S35.jpg): zbliżenie do ikony zakładki. Sprawdzić rezerwę szerokości i cele przy 320px; zachować tekst.                                                         |
-| [Q03](#questions) | Waga650 i lokalna skala      | [[A05](#A05)/?] Uzgodnić, czy przejść na dostępne600/700 i normalizować lokalne przepisy. Dokumentacja niczego nie zmienia.                                                         |
-| [Q04](#questions) | Zestaw stanów                | [?] Uzupełnić hover/pressed/disabled/readonly oraz błędy każdej kontrolki; nie przedstawiać nieuchwyconych kombinacji jako zaakceptowanych.                                         |
-| [Q05](#questions) | Audyt dostępności            | [T] Klawiatura/czytnik, focus po zmianach, reflow320, kontrast czerwonych komunikatów, popupy i cele dotykowe.                                                                      |
-| [Q06](#questions) | Treść procesu                | [R] Ocenić daty na liście i osobny następny krok; obecny detal zawiera historię i podsumowanie, nie jawny komponent następnego kroku.                                               |
-| [Q07](#questions) | Słownik i dane               | [?] Raw wartości chipów build/remote, wszystkie pasma score, długie firmy/nazwy plików oraz brakujące stany danych. Rekomendacje nie zmieniają automatycznie copy.                  |
-| [Q08](#questions) | Finalizacja i publikacja     | Użytkowniczka zleciła commit i publikację bieżącej iteracji na GitHubie. Wersja pozostaje v1 do oceny; finalizacja oraz rozszerzony pakiet komponentów dla agenta to odrębne kroki. |
+| ID                | Kwestia                      | Stan / następny krok                                                                                                                                                                  |
+| ----------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Q01](#questions) | Akceptacja kierunku          | [?] Zatwierdzić v1 lub wskazać poprawki. Aktualna wersja pozostaje robocza.                                                                                                           |
+| [Q02](#questions) | Bardzo długi tytuł na mobile | [P/R] [S35](evidence/S35.jpg): zbliżenie do ikony zakładki. Sprawdzić rezerwę szerokości i cele przy 320px; zachować tekst.                                                           |
+| [Q03](#questions) | Waga650 i lokalna skala      | [[A05](#A05)/?] Uzgodnić, czy przejść na dostępne600/700 i normalizować lokalne przepisy. Dokumentacja niczego nie zmienia.                                                           |
+| [Q04](#questions) | Zestaw stanów                | [?] Uzupełnić hover/pressed/disabled/readonly oraz błędy każdej kontrolki; nie przedstawiać nieuchwyconych kombinacji jako zaakceptowanych.                                           |
+| [Q05](#questions) | Audyt dostępności            | [T] Klawiatura/czytnik, focus po zmianach, reflow320, kontrast czerwonych komunikatów, popupy i cele dotykowe.                                                                        |
+| [Q06](#questions) | Treść procesu                | [R] Ocenić daty na liście i osobny następny krok; obecny detal zawiera historię i podsumowanie, nie jawny komponent następnego kroku.                                                 |
+| [Q07](#questions) | Słownik i dane               | [?] Raw wartości chipów build/remote, wszystkie pasma score, długie firmy/nazwy plików oraz brakujące stany danych. Rekomendacje nie zmieniają automatycznie copy.                    |
+| [Q08](#questions) | Finalizacja i publikacja     | Użytkowniczka zleciła commit i publikację bieżącej iteracji na GitHubie. Wersja pozostaje v1.1 do oceny; finalizacja oraz rozszerzony pakiet komponentów dla agenta to odrębne kroki. |
 
 <a id="sources"></a>
 
@@ -3767,6 +3797,6 @@ Historyczny katalog docs/design-system/agent-kit zawiera Poster People i pozosta
 
 ## Status i przegląd dokumentacji
 
-v1 do oceny. Raport opisuje aktualny wygląd oraz granice dowodów; nie zmienia kodu aplikacji. Wszystkie 30 kart zawiera 11 obszarów. Linki do źródeł, tokeny i pliki podlegają kontroli spójności; wygląd dokumentu jest sprawdzany w Chrome na desktopie i mobile. Szczegóły wykonanej weryfikacji zapisane w README i docs/tasks/notes-designer-documentation.md.
+v1.1 do oceny. Raport opisuje aktualny wygląd oraz granice dowodów; nie zmienia kodu aplikacji. Wszystkie 30 kart zawiera 11 obszarów. Linki do źródeł, tokeny i pliki podlegają kontroli spójności; wygląd dokumentu jest sprawdzany w Chrome na desktopie i mobile. Szczegóły wykonanej weryfikacji zapisane w README i docs/tasks/notes-designer-documentation.md.
 
 Przy ocenie warto zacząć od palety/typografii, [C11](#C11) karty oferty, [C02](#C02) wyszukiwania oraz [C20](#C20)–[C24](#C24) procesu. Następnie zamknąć [Q01](#questions)–[Q08](#questions) i wrócić do finalizacji. Dokument nie zawiera dodatkowego design.md, przenośnych komponentów ani przykładów integracji dla agenta.

@@ -1002,7 +1002,7 @@ code {
   transition: background-color 140ms ease;
 }
 .application-list-card:hover {
-  background: var(--gui-surface-muted);
+  background: color-mix(in srgb, var(--gui-surface-muted) 55%, var(--gui-surface));
 }
 .application-list-card:has(.application-list-card-link:focus-visible) {
   outline: 3px solid var(--gui-focus);
@@ -1014,6 +1014,14 @@ code {
   inset: 0;
   z-index: 1;
   border-radius: inherit;
+}
+.application-list-card-link {
+  --control-hover-bg: transparent;
+}
+.application-list-card-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .application-list-card-link:focus-visible {
   outline: none;
@@ -1037,13 +1045,22 @@ code {
 .application-list-card-aside > .match-score {
   align-self: flex-end;
 }
+/* One rule separates the facts from the record; it starts below Match Score. */
+.application-list-card-rail {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 24px;
+  border-left: 1px solid var(--gui-line);
+}
+.application-list-card-rail:empty {
+  display: none;
+}
 .application-next-step-panel {
   flex: 1;
   min-width: 0;
-  padding: 18px 20px;
-  border: 1px solid var(--gui-edge);
-  border-radius: var(--gui-radius-s);
-  background: var(--gui-surface);
   overflow-wrap: anywhere;
 }
 .application-next-step-panel h3 {
@@ -1054,31 +1071,28 @@ code {
   line-height: 1.3;
 }
 .application-next-step-panel .next-step-badge {
-  display: inline-block;
   margin-bottom: 12px;
 }
 .application-availability-reminder {
   position: relative;
   z-index: 2;
   display: flex;
+  min-height: 24px;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 16px;
-  border: 1px solid var(--gui-edge);
-  border-radius: var(--gui-radius-s);
-  background: var(--gui-color-1-transparent);
+  padding: 0;
+  --control-hover-bg: transparent;
   color: var(--gui-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: background-color 140ms ease;
 }
 .application-availability-reminder:hover {
-  background: var(--gui-color-1);
+  text-decoration-thickness: 2px;
 }
 .application-availability-reminder svg {
   flex-shrink: 0;
@@ -1244,7 +1258,7 @@ code {
 .prototype-notice {
   padding: var(--gui-space-s) var(--gui-space-m);
   margin-bottom: var(--gui-space-m);
-  background: var(--gui-warning-transparent);
+  background: var(--gui-surface);
   color: var(--foreground);
   border-radius: var(--gui-radius-s);
 }
@@ -1301,9 +1315,13 @@ code {
   .application-list-card-aside {
     gap: 12px;
   }
+  .application-list-card-rail {
+    gap: 12px;
+    padding-left: 0;
+    border-left: 0;
+  }
   .application-next-step-panel {
     min-height: 0;
-    padding: 16px;
   }
   .prototype-map-layout {
     grid-template-columns: 1fr;

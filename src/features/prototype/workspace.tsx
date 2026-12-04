@@ -504,14 +504,16 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   </div>
                   <div className="application-list-card-aside">
                     <MatchScore score={a.score} />
-                    {a.stage === "submitted" && <NextStepSummary application={a} />}
-                    <FeedbackSummary
-                      application={a}
-                      audience={employer ? "employer" : "candidate"}
-                    />
-                    {!employer && a.stage === "submitted" && !a.availability && (
-                      <AvailabilityReminder application={a} />
-                    )}
+                    <div className="application-list-card-rail">
+                      {a.stage === "submitted" && <NextStepSummary application={a} />}
+                      <FeedbackSummary
+                        application={a}
+                        audience={employer ? "employer" : "candidate"}
+                      />
+                      {!employer && a.stage === "submitted" && !a.availability && (
+                        <AvailabilityReminder application={a} />
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>

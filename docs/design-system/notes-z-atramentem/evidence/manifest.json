@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "date": "2026-11-10",
+  "date": "2026-12-04",
   "mode": "light",
   "source": "Current local application, isolated synthetic scenarios; CSS motion suppressed for still capture only",
   "screens": [
@@ -389,11 +389,12 @@
       },
       "fullPage": true,
       "scenario": "Prepared application data",
-      "sha256": "2b8f262389116db4ad90eba787976c1f2562655796d7676b3eeecde757697ff7",
+      "sha256": "5aaa50578df3a2d21908347568fcc245224b71e709a06f573c464eaea854bf22",
       "imagePixels": {
         "width": 1280,
         "height": 900
-      }
+      },
+      "revision": "2026-12-04 color hierarchy"
     },
     {
       "id": "S24",
@@ -406,11 +407,12 @@
       },
       "fullPage": true,
       "scenario": "Prepared application data",
-      "sha256": "e4ae5cdc9cb983f3a2472aec8db5677953c6d65c9ad04eb58eb04a2a10d19e14",
+      "sha256": "8366cca9a0abc1785c775f37efc7eb23ad26c8f56cbc4d615d2c891c5bd96b6d",
       "imagePixels": {
         "width": 390,
         "height": 900
-      }
+      },
+      "revision": "2026-12-04 color hierarchy"
     },
     {
       "id": "S25",
@@ -421,13 +423,15 @@
         "width": 1280,
         "height": 900
       },
-      "fullPage": true,
+      "fullPage": false,
       "scenario": "Prepared application data",
-      "sha256": "9acc3fa6b5ab6015df4383fdf36701bb1455fe9ff0651fd14016ac404da837ad",
+      "sha256": "6bcf4a7d0a18fd1ba64feba02c66798beb3e99db3e1b114afdba2e9f631cb94e",
       "imagePixels": {
         "width": 1280,
         "height": 900
-      }
+      },
+      "revision": "2026-12-04 color hierarchy",
+      "note": "Top viewport capture; the page continues below the fold."
     },
     {
       "id": "S26",
@@ -627,11 +631,12 @@
       },
       "fullPage": true,
       "scenario": "Prepared application data",
-      "sha256": "d32468273ea0801639822eeb60c874ae918fb808c112db619ba061e2dc4d3de8",
+      "sha256": "4fc294e376f429622843640dd8d73e7b461de27e211da53ba0eb15bde9d65047",
       "imagePixels": {
         "width": 1280,
         "height": 900
-      }
+      },
+      "revision": "2026-12-04 color hierarchy"
     },
     {
       "id": "S38",
@@ -1000,11 +1005,12 @@
       "label": "Rekord kandydata na liście",
       "selector": ".prototype-panel",
       "screen": "S23",
-      "sha256": "b613adf5e09402d12882fdc378a2367ced15ac2173e203faaffba9d4c4eb9ae7",
+      "sha256": "385968e0ef960ebc4a671d29374111c3bab7c848d4632f25e92f0fcc6b4d2e9a",
       "imagePixels": {
         "width": 956,
-        "height": 149
-      }
+        "height": 249
+      },
+      "revision": "2026-12-04 color hierarchy"
     },
     {
       "id": "E22",
@@ -1037,11 +1043,12 @@
       "label": "Etap i Match Score",
       "selector": ".record-meta",
       "screen": "S25",
-      "sha256": "d49cfd06fca539ac859f213774899cb8255ef5846e115708f96451c1b11372f6",
+      "sha256": "d23f25936b33270b29a20bb78f2ea8b3fba9b1db87ec89e8b1f7b85f32f1917c",
       "imagePixels": {
         "width": 956,
         "height": 29
-      }
+      },
+      "revision": "2026-12-04 color hierarchy"
     },
     {
       "id": "E25",
@@ -5334,5 +5341,6 @@
       "file": "assets/fonts/LICENSE.txt",
       "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
     }
-  ]
+  ],
+  "revision": "1.1 targeted C20/C21 refresh"
 }

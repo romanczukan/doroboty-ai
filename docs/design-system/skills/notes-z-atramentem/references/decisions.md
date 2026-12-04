@@ -11,8 +11,9 @@ Użytkowniczka wybrała **B („Notes z atramentem”) z układem informacji C**
 | Ciemniejsze tło hero ofert           | Papierowy beż `#E8DDCE` w sekcji „Dobra robota. Z AI w środku.” z wyszukiwaniem.                                                                                                        |
 | Ten sam beż w kolejnych obszarach    | Metodologia, Dla firm, aplikowanie, aplikacje, profil, konto oraz wspólne obszary workspace; z jasnymi kartami i nawigacją. Zakres nie obejmuje globalnej zmiany body wszystkich stron. |
 | Rozpoznawalna wyszukiwarka aplikacji | Lupa i placeholder; zachowane label, szerokość, zakres filtrowania i lokalny stan.                                                                                                      |
-| Dokumentacja                         | Przygotowana dokumentacja dla designerów v1 do oceny, obejmująca bieżący interfejs, dowody, rekomendacje i pytania. Nie oznacza finalnego zatwierdzenia ani publikacji.                 |
+| Dokumentacja                         | Przygotowana dokumentacja dla designerów v1.1 do oceny, obejmująca bieżący interfejs, dowody, rekomendacje i pytania. Nie oznacza finalnego zatwierdzenia ani publikacji.               |
 | Aktualizacja skilla                  | Użytkowniczka następnie zleciła zapisanie tych ustaleń w tym skillu.                                                                                                                    |
+| Hierarchia kolorów aplikacji         | 4.12.2026: żółty tylko dla aktywnej nawigacji i niezakończonych akcji; etap i Match Score neutralne z kropką; lista bez zagnieżdżonych paneli; detal zachowuje kartę „Kolejne kroki”.   |
 
 Nagłówki home i listingu są różnymi tekstami. W aktualnej próbce home: „Praca dla ludzi, którzy dowożą z AI.”; listing: „Dobra robota. Z AI w środku.”. To kontekst DoRoboty.ai, nie szablony do narzucania innemu produktowi. Przy dalszej pracy źródłem copy jest projekt i aktualne instrukcje użytkownika.
 
@@ -20,13 +21,13 @@ Nagłówki home i listingu są różnymi tekstami. W aktualnej próbce home: „
 
 Paleta, lokalne rozmiary, promienie i odstępy w regułach odzwierciedlają obecną iterację. Wybór fontu jest decyzją użytkowniczki; nie przedstawiaj go nadal jako nieustalonej propozycji. Nie zamrażaj przez to wszystkich wartości geometrycznych ani nie ogłaszaj całej biblioteki zaakceptowaną.
 
-Otwarte: lokalne deklaracje wagi 650 wobec plików 400/500/600/700; miejsce na zapis przy bardzo długim tytule na mobile; pełny katalog stanów; audyt czytników i pozostałych kombinacji dostępności; ewentualne daty/następny krok w procesie. To pytania, nie instrukcja automatycznego refaktoru.
+Otwarte: lokalne deklaracje wagi 650 wobec plików 400/500/600/700; miejsce na zapis przy bardzo długim tytule na mobile; pełny katalog stanów; audyt czytników i pozostałych kombinacji dostępności. Daty, kolejne kroki i gotowość są już obecne w liście i detalu; ich pełny katalog stanów pozostaje do przeglądu. To pytania, nie instrukcja automatycznego refaktoru.
 
 Plan rozmowy przewiduje iteracje, finalną dokumentację i GitHub. Dokumentacja v1 została wykonana na prośbę użytkowniczki. Zlecenie aktualizacji skilla nie oznacza publikacji, nowego repozytorium ani dodatkowego pakietu dla agenta.
 
 ## Źródła aktualnej iteracji
 
-Dołączone listingi i aplikacje desktop/mobile pochodzą z lokalnego prototypu DoRoboty.ai, przechwyconego 10.11.2026, i zawierają wyłącznie syntetyczne dane. Są kopiami S03/S04/S23/S24 z dokumentacji projektu `docs/design-system/notes-z-atramentem/`. Pokazują wybrane stany, nie kompletny katalog i nie dowód działania każdej interakcji. Skill pozostaje samodzielny — nie wymaga tej ścieżki, poprzedniego czatu ani lokalnego serwera.
+Dołączone listingi pochodzą z lokalnego prototypu DoRoboty.ai z 10.11.2026; zrzuty aplikacji odświeżono 4.12.2026. Wszystkie zawierają wyłącznie syntetyczne dane. Są kopiami S03/S04/S23/S24 z dokumentacji projektu `docs/design-system/notes-z-atramentem/`. Pokazują wybrane stany, nie kompletny katalog i nie dowód działania każdej interakcji. Skill pozostaje samodzielny — nie wymaga tej ścieżki, poprzedniego czatu ani lokalnego serwera.
 
 Fonty IBM Plex Serif 400/500/600/700 skopiowano bez modyfikacji z zasobów tego projektu wraz z licencją. Ich pierwotne źródło to oficjalny pakiet IBM Plex Serif, complete/woff2. Nie są wariantem variable ani sztucznie pogrubioną jedną odmianą.
 
