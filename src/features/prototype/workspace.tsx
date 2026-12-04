@@ -23,6 +23,7 @@ import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { NextStepSummary } from "./next-step-summary";
+import { AvailabilityReminder } from "./availability-reminder";
 import { NextStepOverview } from "./next-step-overview-panel";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
@@ -508,6 +509,9 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   <div className="application-list-card-aside">
                     <MatchScore score={a.score} />
                     <NextStepSummary application={a} />
+                    {!employer && a.stage === "submitted" && !a.availability && (
+                      <AvailabilityReminder application={a} />
+                    )}
                   </div>
                 </div>
               </article>

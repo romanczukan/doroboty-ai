@@ -1057,6 +1057,35 @@ code {
   display: inline-block;
   margin-bottom: 12px;
 }
+.application-availability-reminder {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid var(--gui-edge);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-color-1-transparent);
+  color: var(--gui-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: background-color 140ms ease;
+}
+.application-availability-reminder:hover {
+  background: var(--gui-color-1);
+}
+.application-availability-reminder svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
 .application-status-withdrawn {
   background: var(--gui-error-transparent);
   color: color-mix(in srgb, var(--gui-error) 45%, var(--gui-text));

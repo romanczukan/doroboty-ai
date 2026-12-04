@@ -209,10 +209,7 @@ test("entire application card opens details for candidates and employers", async
     .filter({ hasText: "AI Product Manager" });
   const candidateBox = await candidateCard.boundingBox();
   expect(candidateBox).not.toBeNull();
-  await page.mouse.click(
-    candidateBox!.x + candidateBox!.width - 30,
-    candidateBox!.y + candidateBox!.height - 30,
-  );
+  await page.mouse.click(candidateBox!.x + 30, candidateBox!.y + candidateBox!.height - 30);
   await expect(page).toHaveURL(/\/app\/aplikacje\/application-example$/);
   await expect(
     page.getByRole("heading", { name: "AI Product Manager", exact: true }),
@@ -229,6 +226,34 @@ test("entire application card opens details for candidates and employers", async
   );
   await expect(page).toHaveURL(/\/app\/kandydaci\/application-example$/);
   await expect(page.getByRole("heading", { name: "Marek Nowak", exact: true })).toBeVisible();
+});
+test("missing availability reminder opens the candidate record at its section", async ({
+  page,
+}) => {
+  await choose(page, "Marek Nowak");
+  await page.goto("/#/app/aplikacje");
+  const card = page.locator(".application-list-card").filter({ hasText: "AI Product Manager" });
+  const reminder = card.getByRole("link", {
+    name: "Pomóż rekruterowi i określ swoją gotowość do pracy",
+    exact: true,
+  });
+  await expect(reminder).toBeVisible();
+  await reminder.click();
+  await expect(page).toHaveURL(/\/app\/aplikacje\/application-example\?gotowosc=1$/);
+  await expect(
+    page.getByRole("heading", { name: "Gotowość do rozpoczęcia pracy", exact: true }),
+  ).toBeFocused();
+  await page
+    .getByRole("textbox", { name: "Od kiedy możesz rozpocząć nową pracę?" })
+    .fill("Od zaraz");
+  await page.getByRole("button", { name: "Zapisz gotowość", exact: true }).click();
+  await page.goto("/#/app/aplikacje");
+  await expect(
+    page
+      .locator(".application-list-card")
+      .filter({ hasText: "AI Product Manager" })
+      .getByText("Pomóż rekruterowi i określ swoją gotowość do pracy", { exact: true }),
+  ).toHaveCount(0);
 });
 test("profile changes do not rewrite a submitted application snapshot", async ({ page }) => {
   await application(page);

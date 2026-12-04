@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { usePostHog } from "@posthog/react";
+import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { NextStepCard } from "./next-step-card";
 export function CandidateApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
   const posthog = usePostHog();
+  const [params] = useSearchParams();
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const statusRef = useRef<HTMLSpanElement>(null);
@@ -99,6 +101,7 @@ export function CandidateApplication({ application }: { application: Application
           candidateId={application.candidateId}
           availability={application.availability}
           readOnly={application.stage === "withdrawn"}
+          focusOnMount={params.get("gotowosc") === "1"}
         />
       </ApplicationRecord>
       <p role="status" className="sr-only">
@@ -113,11 +116,13 @@ function CandidateAvailability({
   candidateId,
   availability,
   readOnly,
+  focusOnMount,
 }: {
   applicationId: string;
   candidateId: string;
   availability: string;
   readOnly: boolean;
+  focusOnMount: boolean;
 }) {
   const { run } = usePrototype();
   const posthog = usePostHog();
@@ -125,11 +130,23 @@ function CandidateAvailability({
   const [editing, setEditing] = useState(!availability && !readOnly);
   const [shareAcrossApplications, setShareAcrossApplications] = useState(false);
   const [message, setMessage] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => setValue(availability), [availability]);
   useEffect(() => {
     if (readOnly) setEditing(false);
   }, [readOnly]);
+  useEffect(() => {
+    if (!focusOnMount) return;
+    // The shell moves focus to main after route changes, so wait one frame.
+    const frame = requestAnimationFrame(() => {
+      const heading = headingRef.current;
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusOnMount]);
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -151,7 +168,14 @@ function CandidateAvailability({
 
   return (
     <section aria-labelledby="candidate-availability-heading">
-      <h3 id="candidate-availability-heading">Gotowość do rozpoczęcia pracy</h3>
+      <h3
+        id="candidate-availability-heading"
+        className="candidate-availability-heading"
+        tabIndex={-1}
+        ref={headingRef}
+      >
+        Gotowość do rozpoczęcia pracy
+      </h3>
       {editing && !readOnly ? (
         <form className="candidate-availability-form" onSubmit={save}>
           <label htmlFor={`candidate-availability-${candidateId}`}>

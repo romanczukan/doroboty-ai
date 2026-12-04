@@ -66,6 +66,11 @@
   margin-top: 16px;
   min-height: 116px;
 }
+.candidate-availability-heading:focus {
+  outline: 3px solid var(--gui-focus);
+  outline-offset: 6px;
+  border-radius: var(--gui-radius-xs);
+}
 .candidate-availability-form {
   display: grid;
   gap: 10px;
