@@ -41,6 +41,9 @@ test("recruiter can attach feedback to the rejection and the candidate reads it"
   );
 
   await expect(page.locator(".record-stage")).toHaveText("Proces zakończony");
+  await expect(
+    page.getByRole("heading", { name: "Gotowość do rozpoczęcia pracy", exact: true }),
+  ).toBeVisible();
   await expect(feedbackRegion(page)).toContainText(
     "Dziękujemy za spotkanie. Warto poćwiczyć strukturę odpowiedzi.",
   );
@@ -55,9 +58,16 @@ test("recruiter can attach feedback to the rejection and the candidate reads it"
   await choose(page, "Marek Nowak", candidateDetail);
   await expect(feedbackRegion(page)).toContainText("Dziękujemy za spotkanie.");
   await expect(feedbackRegion(page).getByRole("button")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Gotowość do rozpoczęcia pracy", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator(".candidate-availability-form")).toHaveCount(0);
 
   await page.goto(candidateList);
   await expect(listCard(page)).toContainText("Feedback wystawiony");
+  await expect(
+    listCard(page).getByText("Pomóż rekruterowi i określ swoją gotowość do pracy"),
+  ).toHaveCount(0);
 
   const stored = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key)!).applications[0].feedback,
@@ -146,6 +156,9 @@ test("candidate requests feedback and the recruiter handles it from the pending 
   await expect(feedbackRegion(page)).toContainText(
     "Dobra analiza. Warto popracować nad strukturą odpowiedzi.",
   );
+  await expect(
+    page.getByRole("heading", { name: "Gotowość do rozpoczęcia pracy", exact: true }),
+  ).toHaveCount(0);
   await expect(page.locator(".process-timeline")).toContainText("Poproszono o feedback");
   await expect(page.locator(".process-timeline")).toContainText(
     "Dobra analiza. Warto popracować nad strukturą odpowiedzi.",

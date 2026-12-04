@@ -101,14 +101,16 @@ export function CandidateApplication({ application }: { application: Application
           )
         }
       >
-        <CandidateAvailability
-          key={application.id}
-          applicationId={application.id}
-          candidateId={application.candidateId}
-          availability={application.availability}
-          readOnly={application.stage === "withdrawn"}
-          focusOnMount={params.get("gotowosc") === "1"}
-        />
+        {application.stage !== "rejected" && (
+          <CandidateAvailability
+            key={application.id}
+            applicationId={application.id}
+            candidateId={application.candidateId}
+            availability={application.availability}
+            readOnly={application.stage === "withdrawn"}
+            focusOnMount={params.get("gotowosc") === "1"}
+          />
+        )}
       </ApplicationRecord>
       <p role="status" className="sr-only">
         {announcement}
